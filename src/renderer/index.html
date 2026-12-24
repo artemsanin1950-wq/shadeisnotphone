@@ -87,6 +87,11 @@
               <div class="phone-shell" id="phoneShell">
                 <img id="phonePreview" class="phone-preview hidden" alt="">
                 <video id="phoneVideo" class="phone-preview hidden" autoplay muted playsinline></video>
+                <div id="secureOverlay" class="phone-secure hidden" aria-live="polite">
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2.3" stroke="currentColor" stroke-width="1.7"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="15" r="1.4" fill="currentColor"/><path d="M12 16v1.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                  <b>Ввод PIN скрыт</b>
+                  <span>Приложи палец к сканеру на телефоне</span>
+                </div>
                 <div id="phoneFallback" class="phone-fallback">
                   <svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect x="18" y="5" width="28" height="54" rx="7" stroke="currentColor" stroke-width="2.2"/><path d="M28 52h8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
                 </div>
@@ -308,6 +313,7 @@
             <h3>Превью экрана</h3>
             <p>Телефон в карточке устройства — живое видео: приложение держит фоновый scrcpy-поток и показывает его прямо в рамке. Когда открыто зеркало, в мини-телефон транслируется его окно.</p>
             <p class="muted small">Если телефон недоступен или экран выключен — показывается заглушка или последний скриншот. Видео идёт без задержки и обновляется, пока ты листаешь телефон.</p>
+            <p class="muted small">Ввод PIN Android помечает как защищённое окно и не отдаёт в трансляцию. В этом случае вместо чёрного кадра в карточке показывается подсказка — разблокируй телефон сканером отпечатка.</p>
           </div>
         </div>
       </section>

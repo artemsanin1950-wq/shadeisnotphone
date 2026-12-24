@@ -670,6 +670,18 @@
   "Wi‑Fi подключён": [
     "Wi‑Fi connected",
     "Wi‑Fi 已连接"
+  ],
+  "Ввод PIN скрыт": [
+    "PIN entry is hidden",
+    "已隐藏 PIN 输入"
+  ],
+  "Приложи палец к сканеру на телефоне": [
+    "Use the fingerprint scanner on your phone",
+    "请在手机上使用指纹解锁"
+  ],
+  "Ввод PIN Android помечает как защищённое окно и не отдаёт в трансляцию. В этом случае вместо чёрного кадра в карточке показывается подсказка — разблокируй телефон сканером отпечатка.": [
+    "Android marks PIN entry as a secure window and never sends it to screen capture. Instead of a black frame the card now shows a hint — unlock the phone with the fingerprint scanner.",
+    "Android 会将 PIN 输入标记为安全窗口，不会将其输出到屏幕捕获中。此时卡片不再显示黑屏，而是显示提示——请在手机上使用指纹解锁。"
   ]
 };
   const norm = (s) => String(s == null ? '' : s).replace(/[\u00a0\u202f]/g, ' ').replace(/[\u2011\u2013\u2212]/g, '-').replace(/\s+/g, ' ').trim();

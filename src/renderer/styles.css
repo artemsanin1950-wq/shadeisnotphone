@@ -459,3 +459,8 @@ html[data-theme="dark"] .theme-switch { background: #20232a; border-color: #3a3e
 .text-input { width: 100%; min-height: 54px; resize: vertical; margin-top: 8px; padding: 9px 11px; border-radius: 6px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); font-family: var(--font); font-size: 13px; line-height: 1.45; box-sizing: border-box; }
 .text-input::placeholder { color: var(--muted); opacity: 0.7; }
 html[data-theme="dark"] .text-input { background: #1e2128; }
+.phone-secure { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; padding: 10px 8px; text-align: center; color: #eef4ff; background: radial-gradient(circle at 50% 30%, #2d4b6c 0%, #182b40 58%, #0d1927 100%); pointer-events: none; box-sizing: border-box; }
+.phone-secure.hidden { display: none; }
+.phone-secure svg { width: 26px; height: 26px; color: #bed8fb; }
+.phone-secure b { font-size: 10.5px; font-weight: 600; line-height: 1.25; }
+.phone-secure span { font-size: 9px; line-height: 1.35; color: #b9cde3; }

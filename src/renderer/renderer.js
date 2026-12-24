@@ -16,6 +16,10 @@ let liveStream = null;
 let livePending = false;
 let liveKey = null;
 let liveAttemptAt = 0;
+let darkFrameCount = 0;
+let secureOverlayShown = false;
+let secureSampleCanvas = null;
+let secureMonitorFrom = 0;
 const EMPTY_DEFAULT = 'Включи отладку по USB и подключи кабель — телефон появится здесь сам.';
 
 function $(id) { return document.getElementById(id); }
@@ -138,13 +142,58 @@ function applyLiveVisibility() {
   const fb = $('phoneFallback');
   const live = Boolean(liveStream);
   v.classList.toggle('hidden', !live);
+  if (!live) { darkFrameCount = 0; setSecureOverlay(false); }
   if (live) { img.classList.add('hidden'); fb.classList.add('hidden'); return; }
   const hasStill = Boolean(previewShownFor && img.getAttribute('src'));
   img.classList.toggle('hidden', !hasStill);
   fb.classList.toggle('hidden', hasStill);
 }
 
+function setSecureOverlay(show) {
+  secureOverlayShown = Boolean(show);
+  const ov = $('secureOverlay');
+  if (ov) ov.classList.toggle('hidden', !secureOverlayShown);
+}
+
+function checkSecureVideoFrame() {
+  if (!liveStream || document.visibilityState !== 'visible') {
+    if (secureOverlayShown || darkFrameCount) { darkFrameCount = 0; setSecureOverlay(false); }
+    return;
+  }
+  if (Date.now() < secureMonitorFrom) {
+    if (secureOverlayShown || darkFrameCount) { darkFrameCount = 0; setSecureOverlay(false); }
+    return;
+  }
+  const v = $('phoneVideo');
+  if (!v || v.readyState < 2 || !v.videoWidth) return;
+  try {
+    if (!secureSampleCanvas) {
+      secureSampleCanvas = document.createElement('canvas');
+      secureSampleCanvas.width = 16;
+      secureSampleCanvas.height = 16;
+    }
+    const ctx = secureSampleCanvas.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(v, 0, 0, 16, 16);
+    const data = ctx.getImageData(0, 0, 16, 16).data;
+    let maxLum = 0;
+    let sumLum = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      const lum = 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
+      if (lum > maxLum) maxLum = lum;
+      sumLum += lum;
+    }
+    const avgLum = sumLum / (data.length / 4);
+    if (maxLum < 90 && avgLum < 5) darkFrameCount += 1; else darkFrameCount = 0;
+    const show = darkFrameCount >= 3;
+    if (show !== secureOverlayShown) setSecureOverlay(show);
+  } catch (e) {
+    /* cross-origin or not ready: never break the live preview */
+  }
+}
+
 function stopLiveVideo() {
+  setSecureOverlay(false);
+  darkFrameCount = 0;
   if (liveStream) {
     try { liveStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
     liveStream = null;
@@ -167,6 +216,9 @@ async function startLiveVideo(key) {
       return;
     }
     liveStream = stream;
+    darkFrameCount = 0;
+    secureMonitorFrom = Date.now() + 3000;
+    setSecureOverlay(false);
     const v = $('phoneVideo');
     v.srcObject = stream;
     try { await v.play(); } catch (e) {}
@@ -578,6 +630,7 @@ async function init() {
     if (document.visibilityState === 'visible') { previewLastAt = 0; syncLivePreview(); refreshPreview(false); }
   });
   setInterval(syncLivePreview, 1000);
+  setInterval(checkSecureVideoFrame, 500);
 
   bindEvents();
   try { applyState(await api.getState()); }
