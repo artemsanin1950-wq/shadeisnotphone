@@ -221,16 +221,42 @@ pnpm dist          # NSIS installer + zip в dist/
 <table>
   <tr>
     <td align="center" valign="top" width="200">
-      <a href="https://github.com/artemsanin1950-wq"><img src="https://avatars.githubusercontent.com/u/231916755?v=4&s=180" width="110" height="110" alt="Shadeisreal"><br><b>Shadeisreal</b></a><br>
+      <a href="https://github.com/artemsanin1950-wq"><img src="https://avatars.githubusercontent.com/u/231916755?v=4&s=180" width="110" height="110" alt="Shadeisreal"></a><br>
+      <b>Shadeisreal</b><br>
       <sub>Founder · product · QA</sub>
+      <br><sub><a href="https://github.com/artemsanin1950-wq/shadeisnotphone/blob/main/docs/company/staff/shadeisreal.md">dossier № 01</a></sub>
     </td>
     <td align="center" valign="top" width="200">
       <img src="https://raw.githubusercontent.com/artemsanin1950-wq/shadeisnotphone/main/assets/icon-256.png" width="110" height="110" alt="DeepestSeek"><br>
       <b>DeepestSeek</b><br>
       <sub>AI developer · architecture · UI · release</sub>
+      <br><sub><a href="https://github.com/artemsanin1950-wq/shadeisnotphone/blob/main/docs/company/staff/deepestseek.md">dossier № 02</a></sub>
     </td>
     <td align="center" valign="top" width="200">
-      <a href="https://github.com/artemsanin1950-wq/shadeisnotphone/blob/main/docs/company/staff/deepseek.md"><img src="https://raw.githubusercontent.com/artemsanin1950-wq/shadeisnotphone/main/assets/contributors/deepseek-technical-debt.jpg" width="110" height="110" alt="DEEPSEEK"></a><br>
+      <img src="https://raw.githubusercontent.com/artemsanin1950-wq/shadeisnotphone/main/assets/contributors/saul-goodman.jpg" width="110" height="110" alt="Соул Гудман"><br>
+      <b>Соул Гудман</b><br>
+      <sub>Director · Legal Department</sub><br>
+      <sub>Юридический департамент</sub>
+      <br><sub><a href="https://github.com/artemsanin1950-wq/shadeisnotphone/blob/main/docs/company/staff/saul_goodman.md">dossier № 03</a></sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="200">
+      <img src="https://raw.githubusercontent.com/artemsanin1950-wq/shadeisnotphone/main/assets/contributors/dexter-morgan.jpg" width="110" height="110" alt="Декстер Морган"><br>
+      <b>Декстер Морган</b><br>
+      <sub>Director · Technical Support · night shift</sub><br>
+      <sub>Отдел технической поддержки</sub>
+      <br><sub><a href="https://github.com/artemsanin1950-wq/shadeisnotphone/blob/main/docs/company/staff/dexter_morgan.md">dossier № 05</a></sub>
+    </td>
+    <td align="center" valign="top" width="200">
+      <img src="https://raw.githubusercontent.com/artemsanin1950-wq/shadeisnotphone/main/assets/contributors/lalo-salamanca.jpg" width="110" height="110" alt="Лало Саламанка"><br>
+      <b>Лало Саламанка</b><br>
+      <sub>Director · Customer Relations & Field Support</sub><br>
+      <sub>Отдел технической поддержки</sub>
+      <br><sub><a href="https://github.com/artemsanin1950-wq/shadeisnotphone/blob/main/docs/company/staff/lalo_salamanca.md">dossier № 06</a></sub>
+    </td>
+    <td align="center" valign="top" width="200">
+      <img src="https://raw.githubusercontent.com/artemsanin1950-wq/shadeisnotphone/main/assets/contributors/deepseek-technical-debt.jpg" width="110" height="110" alt="DEEPSEEK"><br>
       <b>DEEPSEEK</b><br>
       <sub>Director · Technical Debt Collection</sub><br>
       <sub>Департамент взыскания технического долга · <a href="https://github.com/artemsanin1950-wq/shadeisnotphone/blob/main/docs/company/staff/deepseek.md">dossier № 07</a></sub>
