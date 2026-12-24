@@ -1,0 +1,374 @@
+'use strict';
+
+const api = window.shadephone;
+let state = null;
+let selectedSerial = null;
+let logLines = [];
+let presetsBuilt = false;
+let lastConnKey = '';
+let downloadLive = null;
+let dlBusy = false;
+const EMPTY_DEFAULT = 'Подключи Android по USB — ShadePhone сам увидит его через adb.';
+
+function $(id) { return document.getElementById(id); }
+function esc(v) {
+  return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+
+function liveDevices() {
+  return state ? state.devices.filter(function (d) { return d.state === 'device'; }) : [];
+}
+
+function pickChosen() {
+  const live = liveDevices();
+  if (selectedSerial && live.some(function (d) { return d.serial === selectedSerial; })) return selectedSerial;
+  const usb = live.find(function (d) { return d.type === 'usb'; });
+  selectedSerial = usb ? usb.serial : (live.length ? live[0].serial : null);
+  return selectedSerial;
+}
+
+function chosenDevice() {
+  if (!state || !selectedSerial) return null;
+  return state.devices.find(function (d) { return d.serial === selectedSerial; }) || null;
+}
+
+function toast(text, kind) {
+  if (!text) return;
+  const box = $('toasts');
+  if (!box) return;
+  const el = document.createElement('div');
+  el.className = 'toast' + (kind ? ' ' + kind : '');
+  el.textContent = String(text);
+  box.appendChild(el);
+  setTimeout(function () {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(6px)';
+    el.style.transition = 'all 0.2s ease';
+    setTimeout(function () { el.remove(); }, 230);
+  }, kind === 'error' ? 6000 : 3800);
+}
+
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(function (p) { p.classList.toggle('active', p.id === 'page-' + name); });
+  document.querySelectorAll('.nav-item').forEach(function (b) { b.classList.toggle('active', b.dataset.page === name); });
+}
+
+function renderLog() {
+  const box = $('logBox');
+  if (!box) return;
+  box.textContent = logLines.length ? logLines.join('\n') : '—';
+  box.scrollTop = box.scrollHeight;
+}
+
+function updateDownloadUI(dl) {
+  if (!dl) return;
+  const active = Boolean(dl.active);
+  const bar = $('dlBar');
+  const wrap = bar.parentElement;
+  wrap.classList.toggle('active', active);
+  bar.style.width = (dl.percent || 0) + '%';
+
+  let note = '';
+  if (active) {
+    if (dl.phase === 'download') {
+      note = 'Скачивание: ' + (dl.percent || 0) + '%';
+      if (dl.total) note += ' · ' + Math.round((dl.received || 0) / 104857.6) / 10 + ' / ' + Math.round(dl.total / 104857.6) / 10 + ' МБ';
+    } else if (dl.phase === 'extract') note = 'Распаковка…';
+    else note = 'Готовлю загрузку…';
+  } else if (dl.error) note = 'Ошибка: ' + dl.error;
+  $('dlNote').textContent = note;
+
+  const busy = active || dlBusy;
+  $('btnDownload').disabled = busy;
+  $('btnDownload2').disabled = busy;
+  const label = active ? 'Скачиваю… ' + (dl.percent || 0) + '%' : 'Скачать scrcpy 5.2';
+  $('btnDownload').textContent = label;
+  $('btnDownload2').textContent = label;
+}
+
+function renderConnList() {
+  if (!state) return;
+  const key = state.devices.map(function (d) {
+    return [d.serial, d.state, d.type, d.model || '', (d.details && d.details.model) || ''].join('~');
+  }).join('|') + '||' + (selectedSerial || '');
+  if (key === lastConnKey) return;
+  lastConnKey = key;
+  const box = $('connList');
+  if (!state.devices.length) { box.innerHTML = ''; return; }
+
+  box.innerHTML = state.devices.map(function (d) {
+    const live = d.state === 'device';
+    const sel = live && d.serial === selectedSerial;
+    const icon = d.type === 'wifi'
+      ? '<span class="conn-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M3 9.5a14 14 0 0 1 18 0M6.5 13a9 9 0 0 1 11 0M10 16.5a4 4 0 0 1 4 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="20" r="1.2" fill="currentColor"/></svg></span>'
+      : '<span class="conn-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3v15M12 3l-2.6 3M12 3l2.6 3M12 11l4.2-2.7M12 15l-4-2.7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="20" r="1.6" fill="currentColor"/><rect x="15.8" y="6" width="3.4" height="3.4" rx=".7" stroke="currentColor" stroke-width="1.4"/></svg></span>';
+    const label = esc(d.details && d.details.model ? d.details.model : (d.model || d.serial));
+    const serial = esc(d.serial);
+    if (!live) {
+      const note = d.state === 'unauthorized' ? 'подтверди отладку на телефоне' : d.state;
+      return '<button class="conn-row" disabled data-serial="' + serial + '"><span class="radio"></span>' + icon + '<span class="conn-text"><b>' + label + '</b><span class="mono">' + serial + '</span></span><span class="conn-note">' + esc(note) + '</span></button>';
+    }
+    return '<button class="conn-row' + (sel ? ' selected' : '') + '" data-serial="' + serial + '"><span class="radio"></span>' + icon + '<span class="conn-text"><b>' + label + '</b><span class="mono">' + serial + '</span></span><span class="pill ' + d.type + '">' + (d.type === 'wifi' ? 'Wi‑Fi' : 'USB') + '</span></button>';
+  }).join('');
+}
+
+function applyState(next) {
+  if (!next) return;
+  state = next;
+
+  $('versionTag').textContent = 'v' + state.version;
+  $('aboutVersion').textContent = state.version;
+  $('appVersionTag').textContent = state.version;
+  $('scrcpyVersionTag').textContent = state.binaries.scrcpyVersion || '5.2';
+
+  const found = Boolean(state.binaries.found);
+  const live = liveDevices();
+  pickChosen();
+  const chosen = chosenDevice();
+
+  $('setupBanner').classList.toggle('hidden', found);
+  const showEmpty = found && live.length === 0;
+  $('homeEmpty').classList.toggle('hidden', !showEmpty);
+  $('homeContent').classList.toggle('hidden', !(found && live.length > 0));
+
+  const unauthorized = state.devices.find(function (d) { return d.state === 'unauthorized'; });
+  const emptyP = document.querySelector('#homeEmpty > p');
+  if (emptyP) emptyP.textContent = unauthorized
+    ? 'Телефон найден, но не авторизован — подтверди «Разрешить отладку по USB» на экране телефона.'
+    : EMPTY_DEFAULT;
+
+  const dot = $('titleDot');
+  dot.classList.toggle('connected', live.length > 0);
+  let status = 'поиск телефона…';
+  if (!found) status = 'scrcpy не найден';
+  else if (live.length > 0) status = (chosen ? ((chosen.details && chosen.details.model) || chosen.model || chosen.serial) : 'телефон') + (chosen && chosen.type === 'wifi' ? ' · Wi‑Fi' : ' · USB');
+  else if (state.devices.length > 0) status = 'телефон не авторизован';
+  $('titleStatus').textContent = status;
+
+  if (chosen) {
+    const details = chosen.details || {};
+    $('deviceModel').textContent = details.model || chosen.model || chosen.serial;
+    const bits = [];
+    if (details.android) bits.push('Android ' + details.android);
+    if (details.battery != null) bits.push('заряд ' + details.battery + '%');
+    if (chosen.type === 'wifi') bits.push('по сети');
+    $('deviceMeta').textContent = bits.join(' · ') || 'Android';
+    $('deviceTypePill').textContent = chosen.type === 'wifi' ? 'Wi‑Fi' : 'USB';
+    $('deviceTypePill').className = 'pill ' + chosen.type;
+    $('deviceSerial').textContent = chosen.serial;
+  }
+
+  const preset = state.presets.find(function (p) { return p.id === state.settings.preset; }) || state.presets[0];
+  if (preset) {
+    $('presetNow').textContent = preset.label;
+    $('presetInfo').textContent = preset.maxFps + ' fps · ' + preset.videoBitRate.replace('M', ' Мбит/с');
+  }
+
+  const running = Boolean(state.mirror && state.mirror.running);
+  $('btnMirror').classList.toggle('hidden', running);
+  $('btnStop').classList.toggle('hidden', !running);
+  $('mirrorState').classList.toggle('hidden', !running);
+  $('mirrorPid').textContent = state.mirror.pid != null ? String(state.mirror.pid) : '—';
+  $('btnWifiConnect').disabled = running;
+  $('btnWifiDisconnect').disabled = running;
+
+  const wifiLive = live.find(function (d) { return d.type === 'wifi'; });
+  const wifiAny = state.devices.some(function (d) { return d.type === 'wifi'; });
+  $('wifiInfo').textContent = wifiLive ? 'Wi‑Fi подключён · ' + wifiLive.serial : 'Wi‑Fi не подключён';
+  $('wifiInfo').classList.toggle('on', Boolean(wifiLive));
+  $('btnWifiDisconnect').classList.toggle('hidden', !wifiAny);
+
+  $('pathScrcpy').textContent = state.binaries.scrcpy || 'не найден';
+  $('pathAdb').textContent = state.binaries.adb || 'не найден';
+
+  document.querySelectorAll('input.switch[data-setting]').forEach(function (el) {
+    el.checked = Boolean(state.settings[el.dataset.setting]);
+  });
+
+  if (!presetsBuilt && state.presets && state.presets.length) {
+    $('presetGrid').innerHTML = state.presets.map(function (p) {
+      return '<button class="preset" data-preset="' + esc(p.id) + '"><span class="p-tick">✓</span><span class="p-label">' + esc(p.label) + '</span><span class="p-hint">' + esc(p.hint) + '</span><span class="p-specs">' + p.maxFps + ' fps · ' + esc(p.videoBitRate) + '</span></button>';
+    }).join('');
+    presetsBuilt = true;
+  }
+  document.querySelectorAll('.preset').forEach(function (b) {
+    b.classList.toggle('active', b.dataset.preset === state.settings.preset);
+  });
+
+  logLines = Array.isArray(state.logs) ? state.logs.slice() : [];
+  renderLog();
+
+  if (!(downloadLive && downloadLive.active)) updateDownloadUI(state.download || { active: false, phase: 'idle', percent: 0 });
+  renderConnList();
+}
+
+function guard(fn) {
+  return async function (ev) {
+    try { await fn(ev); } catch (err) { toast(err && err.message ? err.message : String(err), 'error'); }
+  };
+}
+
+function bindEvents() {
+  document.querySelectorAll('.nav-item').forEach(function (b) {
+    b.addEventListener('click', function () { showPage(b.dataset.page); });
+  });
+  $('btnGoQuality').addEventListener('click', function () { showPage('quality'); });
+  $('btnGoHelp').addEventListener('click', function () { showPage('help'); });
+
+  $('btnRefresh').addEventListener('click', guard(async function () {
+    $('btnRefresh').disabled = true;
+    try { applyState(await api.refresh()); toast('Список устройств обновлён', 'ok'); }
+    finally { $('btnRefresh').disabled = false; }
+  }));
+
+  $('btnMirror').addEventListener('click', guard(async function () {
+    const serial = selectedSerial;
+    if (!serial) { toast('Сначала подключи телефон', 'error'); return; }
+    $('btnMirror').disabled = true;
+    $('btnMirror').textContent = 'Запуск…';
+    try {
+      const res = await api.startMirror(serial);
+      if (res.state) applyState(res.state);
+      if (!res.ok) toast(res.message || res.error || 'Не удалось запустить зеркало', 'error');
+    } finally {
+      $('btnMirror').disabled = false;
+      $('btnMirror').innerHTML = '▶&nbsp; Зеркалить экран';
+      if (state) applyState(state);
+    }
+  }));
+
+  $('btnStop').addEventListener('click', guard(async function () {
+    $('btnStop').disabled = true;
+    try {
+      const res = await api.stopMirror();
+      if (res.state) applyState(res.state);
+      if (!res.ok) toast('Зеркало уже остановлено', 'info');
+    } finally { $('btnStop').disabled = false; }
+  }));
+
+  $('connList').addEventListener('click', function (e) {
+    const row = e.target.closest('.conn-row');
+    if (!row || row.disabled) return;
+    selectedSerial = row.dataset.serial;
+    applyState(state);
+  });
+
+  $('btnWifiConnect').addEventListener('click', guard(async function () {
+    $('btnWifiConnect').disabled = true;
+    const old = $('btnWifiConnect').textContent;
+    $('btnWifiConnect').textContent = 'Подключаюсь…';
+    try {
+      const res = await api.connectWifi();
+      if (res.state) applyState(res.state);
+      const r = res.result || {};
+      if (r.ok) toast(r.already ? (r.message || 'Wi‑Fi уже подключён') : 'Wi‑Fi подключён: ' + r.address, 'ok');
+      else toast(r.message || r.error || 'Не удалось подключить Wi‑Fi', 'error');
+    } finally { $('btnWifiConnect').textContent = old; if (state) applyState(state); }
+  }));
+
+  $('btnWifiDisconnect').addEventListener('click', guard(async function () {
+    const res = await api.disconnectWifi();
+    if (res.state) applyState(res.state);
+    const r = res.result || {};
+    toast(r.message || (r.ok ? 'Wi‑Fi отключён' : 'Не удалось отключить'), r.ok ? 'ok' : 'error');
+  }));
+
+  $('btnPair').addEventListener('click', guard(async function () {
+    const address = $('pairAddress').value.trim();
+    const code = $('pairCode').value.trim();
+    if (!address || !code) { toast('Введи IP:порт и код сопряжения', 'error'); return; }
+    $('btnPair').disabled = true;
+    $('pairResult').textContent = 'Сопрягаю…';
+    try {
+      const res = await api.pairWifi(address, code);
+      if (res.state) applyState(res.state);
+      if (res.result && res.result.ok) {
+        $('pairResult').textContent = res.connect && res.connect.ok ? 'Готово: ' + res.connect.address : 'Сопряжено. Теперь нажми «Подключить по Wi‑Fi».';
+        toast('Сопряжено', 'ok');
+        $('pairCode').value = '';
+      } else {
+        $('pairResult').textContent = (res.result && res.result.message) || 'Не удалось сопрячь';
+        toast((res.result && res.result.message) || 'Не удалось сопрячь', 'error');
+      }
+    } finally { $('btnPair').disabled = false; }
+  }));
+
+  async function startDownload() {
+    if (dlBusy) return;
+    dlBusy = true;
+    try {
+      updateDownloadUI({ active: true, phase: 'starting', percent: 0 });
+      const res = await api.downloadScrcpy();
+      if (res.state) applyState(res.state);
+      if (res.ok) toast('scrcpy установлен — можно зеркалить', 'ok');
+      else toast(res.error || 'Не удалось скачать scrcpy', 'error');
+    } catch (err) {
+      toast(err && err.message ? err.message : String(err), 'error');
+    } finally {
+      dlBusy = false;
+      downloadLive = null;
+      if (state) applyState(state);
+    }
+  }
+  $('btnDownload').addEventListener('click', guard(startDownload));
+  $('btnDownload2').addEventListener('click', guard(startDownload));
+
+  async function chooseDir() {
+    const res = await api.chooseScrcpyDir();
+    if (res.state) applyState(res.state);
+    if (res.cancelled) return;
+    if (res.ok) toast('Папка сохранена', 'ok');
+    else toast(res.error || 'В папке нет adb.exe и scrcpy.exe', 'error');
+  }
+  $('btnChooseDir').addEventListener('click', guard(chooseDir));
+  $('btnChooseDir2').addEventListener('click', guard(chooseDir));
+
+  $('btnRedetect').addEventListener('click', guard(async function () {
+    const s = await api.redetect();
+    applyState(s);
+    toast(s.binaries.found ? 'scrcpy найден' : 'scrcpy не найден — скачай или укажи папку', s.binaries.found ? 'ok' : 'error');
+  }));
+
+  document.addEventListener('change', guard(async function (e) {
+    if (!e.target || !e.target.matches || !e.target.matches('input.switch[data-setting]')) return;
+    const key = e.target.dataset.setting;
+    const patch = {};
+    patch[key] = e.target.checked;
+    const res = await api.saveSettings(patch);
+    if (res.state) applyState(res.state);
+    if (!res.ok) toast(res.error || 'Не удалось сохранить настройку', 'error');
+  }));
+
+  $('presetGrid').addEventListener('click', guard(async function (e) {
+    const btn = e.target.closest('.preset');
+    if (!btn) return;
+    const res = await api.saveSettings({ preset: btn.dataset.preset });
+    if (res.state) applyState(res.state);
+    if (res.ok) {
+      const p = state.presets.find(function (x) { return x.id === btn.dataset.preset; });
+      toast('Пресет: ' + (p ? p.label : btn.dataset.preset) + ' — применится при следующем запуске зеркала', 'ok');
+    } else toast(res.error || 'Не удалось сохранить пресет', 'error');
+  }));
+
+  $('btnQuit').addEventListener('click', function () { api.quit(); });
+  $('btnDataDir').addEventListener('click', guard(async function () { await api.showDataDir(); }));
+}
+
+async function init() {
+  api.onState(function (s) { applyState(s); });
+  api.onLog(function (line) {
+    logLines.push(line);
+    if (logLines.length > 250) logLines.shift();
+    renderLog();
+  });
+  api.onDownload(function (st) { downloadLive = st; updateDownloadUI(st); });
+  api.onNotice(function (n) { toast(n && n.text ? n.text : '', n && n.kind === 'error' ? 'error' : 'info'); });
+
+  bindEvents();
+  try { applyState(await api.getState()); }
+  catch (err) { toast(err && err.message ? err.message : String(err), 'error'); }
+}
+
+init();

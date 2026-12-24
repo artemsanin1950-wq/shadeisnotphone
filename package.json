@@ -1,0 +1,75 @@
+{
+  "name": "shadephone",
+  "version": "0.1.0",
+  "description": "ShadePhone — low-latency Android screen mirroring for Windows, powered by scrcpy.",
+  "main": "electron/main.js",
+  "author": "shadeisreal",
+  "license": "MIT",
+  "homepage": "https://github.com/shadeisreal/shadephone",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/shadeisreal/shadephone.git"
+  },
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test \"test/*.test.js\"",
+    "fetch:scrcpy": "node scripts/fetch-scrcpy.js",
+    "pack": "electron-builder --win --x64 --dir",
+    "dist": "electron-builder --win --x64"
+  },
+  "dependencies": {
+    "adm-zip": "^0.5.16"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.shadeisnotreal.shadephone",
+    "productName": "ShadePhone",
+    "artifactName": "ShadePhone-${version}-win-x64.${ext}",
+    "files": [
+      "electron/**/*",
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "vendor/scrcpy",
+        "to": "scrcpy"
+      }
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "assets"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "ShadePhone"
+    }
+  },
+  "bin": {
+    "shadephone": "bin/shadephone.js"
+  }
+}

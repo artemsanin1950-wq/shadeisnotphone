@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ShadePhone</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <header class="titlebar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="6.6" y="2.4" width="10.8" height="19.2" rx="2.8" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M10.2 5.5h3.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+        <circle cx="12" cy="18.1" r="1" fill="currentColor"/>
+        <path d="M9.4 12.2l2.6-2.5 2.6 2.5M12 9.9v4.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="brand-name">SHADE<span>PHONE</span></span>
+      <span class="brand-ver" id="versionTag">v0.1.0</span>
+    </div>
+    <div class="titlebar-center"><span class="titlebar-dot" id="titleDot"></span><span id="titleStatus">поиск телефона…</span></div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <nav class="nav">
+        <button class="nav-item active" data-page="home">
+          <svg viewBox="0 0 24 24" fill="none"><rect x="6.5" y="2.5" width="11" height="19" rx="2.8" stroke="currentColor" stroke-width="1.6"/><path d="M10.5 18.3h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <span>Устройство</span>
+        </button>
+        <button class="nav-item" data-page="quality">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M4 7h8M16 7h4M4 17h4M12 17h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="14" cy="7" r="2.2" stroke="currentColor" stroke-width="1.6"/><circle cx="10" cy="17" r="2.2" stroke="currentColor" stroke-width="1.6"/></svg>
+          <span>Качество</span>
+        </button>
+        <button class="nav-item" data-page="settings">
+          <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.6"/><path d="M12 2.8v2.3M12 18.9v2.3M2.8 12h2.3M18.9 12h2.3M5.5 5.5l1.6 1.6M16.9 16.9l1.6 1.6M18.5 5.5l-1.6 1.6M7.1 16.9l-1.6 1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <span>Настройки</span>
+        </button>
+        <button class="nav-item" data-page="help">
+          <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.8 2.1c-.9.5-1.4 1-1.4 2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="16.8" r="1" fill="currentColor"/></svg>
+          <span>Помощь</span>
+        </button>
+      </nav>
+      <div class="sidebar-foot">
+        <div class="motto">REAL WORK.<br>NOT REAL LAG.</div>
+        <div class="company">SHADEISNOTREAL COMPANY</div>
+      </div>
+    </aside>
+
+    <main class="content">
+      <section class="page active" id="page-home">
+        <div class="page-head">
+          <div>
+            <h1>Устройство</h1>
+            <p class="sub">Samsung на связи с ПК — меньше проводов, меньше задержки.</p>
+          </div>
+          <button class="btn ghost small" id="btnRefresh">Обновить</button>
+        </div>
+
+        <div id="setupBanner" class="banner hidden">
+          <div class="banner-icon">!</div>
+          <div class="banner-body">
+            <b>scrcpy ещё не установлен</b>
+            <p>ShadePhone использует scrcpy 5.2 и adb. Скачай их в один клик во вкладке «Настройки».</p>
+            <div class="progress"><span id="dlBar"></span></div>
+            <div id="dlNote" class="muted small"></div>
+          </div>
+          <div class="banner-actions">
+            <button id="btnDownload" class="btn gold small">Скачать scrcpy 5.2</button>
+            <button id="btnChooseDir" class="btn ghost small">Указать папку…</button>
+          </div>
+        </div>
+
+        <div id="homeEmpty" class="empty-card">
+          <svg class="empty-art" viewBox="0 0 88 120" fill="none" aria-hidden="true">
+            <rect x="14" y="4" width="60" height="112" rx="15" stroke="currentColor" stroke-width="2"/>
+            <rect x="21" y="12" width="46" height="90" rx="9" fill="currentColor" opacity=".07"/>
+            <path d="M35 8h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="44" cy="108" r="2.3" fill="currentColor"/>
+            <path d="M32 51l12-11 12 11M44 40v25" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <h2>Телефон не найден</h2>
+          <p class="muted">Подключи Android по USB — ShadePhone сам увидит его через adb.</p>
+          <div class="empty-steps">
+            <div><span>01</span><b>Для разработчиков</b><p>Настройки → О телефоне → 7 раз по «Номер сборки».</p></div>
+            <div><span>02</span><b>Отладка по USB</b><p>Настройки → Для разработчиков → включи «Отладка по USB».</p></div>
+            <div><span>03</span><b>Разреши доступ</b><p>Воткни кабель и подтверди ключ отладки на экране телефона.</p></div>
+          </div>
+          <button class="link" id="btnGoHelp">Подробнее о подключении →</button>
+        </div>
+
+        <div id="homeContent" class="hidden">
+          <div class="hero card">
+            <div class="hero-main">
+              <div class="phone-art">
+                <div class="phone-notch"></div>
+                <span class="phone-monogram">S</span>
+              </div>
+              <div class="hero-info">
+                <div class="eyebrow"><span class="live-dot"></span> Подключено</div>
+                <div class="device-model" id="deviceModel">—</div>
+                <div class="device-meta"><span id="deviceMeta">—</span></div>
+                <div class="conn-line"><span id="deviceTypePill" class="pill usb">USB</span><span class="mono" id="deviceSerial">—</span></div>
+              </div>
+              <div class="hero-actions">
+                <button id="btnMirror" class="btn gold big">▶&nbsp; Зеркалить экран</button>
+                <button id="btnStop" class="btn danger big hidden">■&nbsp; Остановить</button>
+              </div>
+            </div>
+            <div class="hero-foot">
+              <div class="preset-line">Пресет: <b id="presetNow">Баланс</b> <span id="presetInfo">60 fps · 12 Мбит/с</span><button class="link" id="btnGoQuality">изменить</button></div>
+              <div id="mirrorState" class="mirror-state hidden"><span class="pulse"></span> Зеркало запущено · PID <span id="mirrorPid">—</span></div>
+            </div>
+          </div>
+
+          <div class="section-head"><h2>Подключения</h2><span class="muted">выбери транспорт для зеркала</span></div>
+          <div id="connList" class="conn-list"></div>
+
+          <div class="grid2">
+            <div class="card">
+              <div class="card-title">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M3 9.5a14 14 0 0 1 18 0M6.5 13a9 9 0 0 1 11 0M10 16.5a4 4 0 0 1 4 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="20" r="1.2" fill="currentColor"/></svg>
+                <h3>Wi‑Fi без кабеля</h3>
+              </div>
+              <p class="muted small">Android 11+: включи «Отладку по беспроводной сети». Или просто нажми кнопку — ShadePhone сам попробует mDNS, затем adb tcpip.</p>
+              <div id="wifiInfo" class="wifi-info">Wi‑Fi не подключён</div>
+              <div class="btn-row"><button id="btnWifiConnect" class="btn ghost small">Подключить по Wi‑Fi</button><button id="btnWifiDisconnect" class="btn text small hidden">Отключить</button></div>
+              <details class="pair">
+                <summary>Сопряжение по коду</summary>
+                <p class="muted small">На телефоне: Отладка по беспроводной сети → «Сопряжение устройства с кодом». Введи IP:порт и код.</p>
+                <div class="pair-grid">
+                  <input id="pairAddress" placeholder="192.168.0.102:37123" spellcheck="false" autocomplete="off">
+                  <input id="pairCode" placeholder="123456" maxlength="6" inputmode="numeric" spellcheck="false" autocomplete="off">
+                  <button id="btnPair" class="btn ghost small">Сопрячь</button>
+                </div>
+                <div id="pairResult" class="muted small"></div>
+              </details>
+            </div>
+
+            <div class="card">
+              <div class="card-title">
+                <svg viewBox="0 0 24 24" fill="none"><rect x="2.5" y="6" width="19" height="12" rx="2.4" stroke="currentColor" stroke-width="1.6"/><path d="M6.5 10h4M6.5 14h7.5M17.5 10v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                <h3>Горячие клавиши</h3>
+              </div>
+              <ul class="keys">
+                <li><span class="keys-kbd"><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>P</kbd></span><span>показать / скрыть окно</span></li>
+                <li><span class="keys-kbd"><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>M</kbd></span><span>зеркало вкл / выкл</span></li>
+                <li><span class="keys-kbd"><kbd>Alt</kbd><kbd>O</kbd></span><span>погасить экран телефона</span></li>
+                <li><span class="keys-kbd"><kbd>Alt</kbd><kbd>F</kbd></span><span>зеркало во весь экран</span></li>
+                <li><span class="keys-kbd"><kbd>Alt</kbd><kbd>Q</kbd></span><span>закрыть зеркало</span></li>
+              </ul>
+              <p class="muted small keys-note">Мышь: ЛКМ — тап, ПКМ — «Назад», СКМ — «Домой». Клавиши работают, когда окно scrcpy в фокусе.</p>
+            </div>
+          </div>
+
+          <details class="log-card">
+            <summary>Журнал scrcpy</summary>
+            <pre id="logBox">—</pre>
+          </details>
+        </div>
+      </section>
+
+      <section class="page" id="page-quality">
+        <div class="page-head">
+          <div>
+            <h1>Качество и задержка</h1>
+            <p class="sub">Пресеты scrcpy. Выбранный применяется при следующем запуске зеркала.</p>
+          </div>
+        </div>
+        <div class="preset-grid" id="presetGrid"></div>
+        <div class="card toggles-card">
+          <label class="toggle-row">
+            <div><b>Звук телефона на ПК</b><span>Транслировать звук вместе с картинкой (флаг --no-audio выключает).</span></div>
+            <input type="checkbox" class="switch" data-setting="audio">
+          </label>
+          <label class="toggle-row">
+            <div><b>Не давать экрану гаснуть</b><span>--stay-awake: телефон не уйдёт в сон, пока идёт зеркало.</span></div>
+            <input type="checkbox" class="switch" data-setting="stayAwake">
+          </label>
+          <label class="toggle-row">
+            <div><b>Погасить экран телефона</b><span>--turn-screen-off: экран выключится сразу после старта зеркала.</span></div>
+            <input type="checkbox" class="switch" data-setting="turnScreenOff">
+          </label>
+        </div>
+        <p class="hint-line">Если зеркало уже запущено — останови его и запусти снова, чтобы применить настройки. Турбо жрёт больше батареи и трафика.</p>
+      </section>
+
+      <section class="page" id="page-settings">
+        <div class="page-head">
+          <div>
+            <h1>Настройки</h1>
+            <p class="sub">Компоненты, поведение и данные приложения.</p>
+          </div>
+        </div>
+
+        <div class="card settings-card">
+          <h3>Компоненты</h3>
+          <div class="kv"><span>scrcpy</span><code id="pathScrcpy">—</code></div>
+          <div class="kv"><span>adb</span><code id="pathAdb">—</code></div>
+          <div class="btn-row wrap">
+            <button id="btnRedetect" class="btn ghost small">Проверить снова</button>
+            <button id="btnChooseDir2" class="btn ghost small">Указать папку…</button>
+            <button id="btnDownload2" class="btn gold small">Скачать scrcpy 5.2</button>
+          </div>
+          <p class="muted small" style="margin-bottom:0">Версия scrcpy: <span id="scrcpyVersionTag">5.2</span> · приложение <span id="appVersionTag">0.1.0</span></p>
+        </div>
+
+        <div class="card settings-card">
+          <h3>Поведение</h3>
+          <label class="toggle-row">
+            <div><b>Автоматически запускать зеркало</b><span>Когда телефон появляется в сети, а зеркала ещё нет — запустить с текущим пресетом.</span></div>
+            <input type="checkbox" class="switch" data-setting="autoMirrorOnConnect">
+          </label>
+          <div class="kv"><span>Окно: показать / скрыть</span><span class="keys-kbd"><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>P</kbd></span></div>
+          <div class="kv"><span>Зеркало: вкл / выкл</span><span class="keys-kbd"><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>M</kbd></span></div>
+          <p class="muted small" style="margin-bottom:0">Кнопка закрытия окна сворачивает ShadePhone в трей. Выход — через меню трея или кнопку ниже.</p>
+        </div>
+
+        <div class="card settings-card">
+          <h3>О приложении</h3>
+          <p class="about-line"><b>ShadePhone</b> <span id="aboutVersion">0.1.0</span> — открытая обёртка вокруг scrcpy. <br><span class="muted">Real work. Not real lag.</span></p>
+          <div class="btn-row wrap">
+            <button id="btnDataDir" class="btn ghost small">Открыть папку данных</button>
+            <button id="btnQuit" class="btn danger small">Выйти из ShadePhone</button>
+          </div>
+          <p class="muted small footer-link"><a href="https://github.com/shadeisreal/shadephone" target="_blank" rel="noreferrer">github.com/shadeisreal/shadephone</a> · лицензия MIT</p>
+        </div>
+      </section>
+
+      <section class="page" id="page-help">
+        <div class="page-head">
+          <div>
+            <h1>Подключение телефона</h1>
+            <p class="sub">Один раз включаем отладку — дальше всё в один клик.</p>
+          </div>
+        </div>
+        <div class="help-grid">
+          <div class="card help-card">
+            <span class="step-num">01</span>
+            <h3>Отладка по USB</h3>
+            <ol>
+              <li>Настройки → <b>О телефоне</b> → 7 раз нажми на <b>«Номер сборки»</b>.</li>
+              <li>Настройки → <b>Для разработчиков</b> → включи <b>«Отладка по USB»</b>.</li>
+              <li>Воткни кабель. На телефоне подтверди <b>«Разрешить отладку по USB»</b> (ключ RSA).</li>
+              <li>Запусти ShadePhone — телефон появится сам.</li>
+            </ol>
+            <p class="muted small">Samsung: если Windows не видит телефон, поставь Samsung USB Driver для Windows или Smart Switch.</p>
+          </div>
+          <div class="card help-card">
+            <span class="step-num">02</span>
+            <h3>Wi‑Fi без кабеля</h3>
+            <ol>
+              <li>Телефон и ПК в одной сети Wi‑Fi (лучше 5 ГГц).</li>
+              <li>Настройки → Для разработчиков → <b>«Отладка по беспроводной сети»</b>.</li>
+              <li>Нажми <b>«Подключить по Wi‑Fi»</b> на вкладке «Устройство».</li>
+              <li>Если сеть молчит — раскрой «Сопряжение по коду» на телефоне и введи <b>IP:порт</b> и код в приложении.</li>
+            </ol>
+            <p class="muted small">Android 11+. ISP может резать mDNS — тогда используем adb tcpip 5555 через USB.</p>
+          </div>
+          <div class="card help-card">
+            <span class="step-num">03</span>
+            <h3>Если задержка всё ещё есть</h3>
+            <ol>
+              <li>USB‑кабель напрямую в матплату, не через USB‑хаб.</li>
+              <li>Вкладка «Качество» → пресет <b>«Турбо»</b>.</li>
+              <li>Закрой зеркалирование в Phone Link — оно забирает Wi‑Fi Direct.</li>
+              <li>Для Wi‑Fi: 5 ГГц и телефон ближе к роутеру.</li>
+            </ol>
+            <p class="muted small">Задержка USB — примерно 30–60 мс, Wi‑Fi — 70–150 мс.</p>
+          </div>
+          <div class="card help-card">
+            <span class="step-num">04</span>
+            <h3>CLI и DSH</h3>
+            <p>Терминал: <code>node bin/shadephone.js devices</code>, <code>mirror</code>, <code>screenshot</code>, <code>open &lt;url&gt;</code>.</p>
+            <p class="muted small">Плагин для DeepSeek Harness лежит в <code>dsh-plugin/</code>. Инструкция — в README на GitHub.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+<div id="toasts" class="toasts"></div>
+<script src="renderer.js"></script>
+</body>
+</html>

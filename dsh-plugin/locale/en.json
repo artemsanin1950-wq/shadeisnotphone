@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "ShadePhone phone tools",
+    "description": "Lets the agent control a USB- or Wi-Fi-attached Android phone through ShadePhone's adb layer: list devices, take screenshots, tap, swipe, open links and launch apps."
+  }
+}

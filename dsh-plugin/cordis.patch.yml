@@ -1,0 +1,3 @@
+- insert:
+    - id: shadephone-phone-tools
+      name: '@shadephone/dsh-plugin'

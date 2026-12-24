@@ -1,0 +1,45 @@
+'use strict';
+
+const fs = require('node:fs');
+const path = require('node:path');
+const { PRESETS } = require('./presets');
+
+const DEFAULTS = Object.freeze({
+  preset: 'balanced',
+  audio: true,
+  stayAwake: true,
+  turnScreenOff: false,
+  autoMirrorOnConnect: false,
+  scrcpyDir: '',
+});
+
+function normalizeSettings(raw) {
+  const src = raw && typeof raw === 'object' ? raw : {};
+  const presetIds = PRESETS.map((p) => p.id);
+  return {
+    preset: presetIds.includes(src.preset) ? src.preset : DEFAULTS.preset,
+    audio: typeof src.audio === 'boolean' ? src.audio : DEFAULTS.audio,
+    stayAwake: typeof src.stayAwake === 'boolean' ? src.stayAwake : DEFAULTS.stayAwake,
+    turnScreenOff: typeof src.turnScreenOff === 'boolean' ? src.turnScreenOff : DEFAULTS.turnScreenOff,
+    autoMirrorOnConnect: typeof src.autoMirrorOnConnect === 'boolean' ? src.autoMirrorOnConnect : DEFAULTS.autoMirrorOnConnect,
+    scrcpyDir: typeof src.scrcpyDir === 'string' ? src.scrcpyDir : DEFAULTS.scrcpyDir,
+  };
+}
+
+function loadSettings(file) {
+  try {
+    return normalizeSettings(JSON.parse(fs.readFileSync(file, 'utf8')));
+  } catch {
+    return normalizeSettings({});
+  }
+}
+
+function saveSettings(file, settings) {
+  const dir = path.dirname(file);
+  fs.mkdirSync(dir, { recursive: true });
+  const tmp = file + '.tmp';
+  fs.writeFileSync(tmp, JSON.stringify(normalizeSettings(settings), null, 2), 'utf8');
+  fs.renameSync(tmp, file);
+}
+
+module.exports = { DEFAULTS, normalizeSettings, loadSettings, saveSettings };

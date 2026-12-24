@@ -1,0 +1,187 @@
+# ShadePhone
+
+**Android-экран на Windows без задержек Phone Link.**
+
+ShadePhone — маленькое приложение (Electron + scrcpy + adb), которое превращает подключение телефона к ПК в один клик: живое зеркало экрана, нормальное управление мышью и клавиатурой, Wi‑Fi без кабеля, пресеты качества, трей и горячие клавиши. Плюс CLI и плагин для DeepSeek Harness.
+
+![ShadePhone — главный экран](docs/screenshots/home.png)
+
+## Возможности
+
+- **Зеркало через scrcpy** — низкая задержка по USB (~30–60 мс) и нормальная по Wi‑Fi (~70–150 мс). Не стрим через облако.
+- **Автопоиск телефона** — USB и Wi‑Fi (mDNS или `adb tcpip 5555`), несколько транспортов одновременно.
+- **Wi‑Fi-сопряжение по коду** — как в «Отладке по беспроводной сети» Android 11+.
+- **Пресеты** — Турбо (120 fps / 24 Мбит), Баланс (60 fps / 12 Мбит), Качество (60 fps / 32 Мбит).
+- **Тонкие настройки** — звук телефона на ПК, не давать экрану гаснуть, погасить экран телефона при старте зеркала.
+- **Трей и горячие клавиши** — окно закрывается в трей, зеркало запускается/останавливается без мыши.
+- **Автозапуск зеркала** — когда телефон появляется в сети (опционально).
+- **Самодостаточность** — в релизную сборку уже входит scrcpy 5.2 + adb; если их нет, приложение само предложит скачать.
+- **CLI** — `devices`, `wifi connect`, `mirror`, `screenshot`, `open`, `app`, `tap`, `swipe` и другие.
+- **DSH-плагин** — агент может смотреть экран телефона, тапать, свайпать и открывать ссылки.
+
+| Качество | Настройки |
+| --- | --- |
+| ![Пресеты](docs/screenshots/quality.png) | ![Настройки](docs/screenshots/settings.png) |
+
+## Быстрый старт
+
+### Готовая сборка
+
+1. Скачай из раздела **Releases** файл `ShadePhone-0.1.0-win-x64.exe` (установщик) или `ShadePhone-0.1.0-win-x64.zip` (портативная папка).
+2. Установи / распакуй и запусти **ShadePhone**.
+3. На телефоне: **Настройки → О телефоне → 7 раз нажать «Номер сборки» → Назад → Для разработчиков → Отладка по USB**.
+4. Воткни USB‑кабель и подтверди на телефоне «Разрешить отладку по USB».
+5. В ShadePhone появится устройство → **▶ Зеркалить экран**.
+
+> Сборка без платной подписи кода. Если Windows SmartScreen предупредит — «Подробнее» → «Всё равно запустить».
+
+Windows 10/11 x64. Для Wi‑Fi-режима нужен Android 11+ с включённой «Отладкой по беспроводной сети» и общая сеть с ПК (лучше 5 ГГц).
+
+### Из исходников
+
+Нужны Node.js 22+ и pnpm 11.
+
+```bash
+pnpm install
+pnpm fetch:scrcpy
+pnpm start
+```
+
+Если `pnpm start` ругается, что нет scrcpy, — запусти приложение и нажми «Скачать scrcpy 5.2» на вкладке «Настройки», либо задай `SCRCPY_DIR`.
+
+## Как пользоваться
+
+### Горячие клавиши приложения
+
+| Комбинация | Действие |
+| --- | --- |
+| `Ctrl + Alt + P` | показать / скрыть окно ShadePhone |
+| `Ctrl + Alt + M` | запустить / остановить зеркало |
+
+Кнопка закрытия окна сворачивает ShadePhone в трей. Выход — правый клик по иконке в трее → «Выход».
+
+### Горячие клавиши scrcpy (когда его окно в фокусе)
+
+| Комбинация | Действие |
+| --- | --- |
+| `Alt + F` / `F11` | полноэкранный режим |
+| `Alt + O` | погасить экран телефона, зеркало продолжает работать |
+| `Alt + Shift + O` | включить экран телефона |
+| `Alt + Q` | закрыть зеркало |
+| `Alt + H` / СКМ | «Домой» |
+| `Alt + B` / ПКМ | «Назад» |
+| `Alt + S` | недавние приложения |
+| `Alt + C` / `Alt + V` | копировать / вставить через буфер обмена |
+| ЛКМ / перетаскивание | тап / свайп |
+
+Полный список: `scrcpy --help`. Модификатор по умолчанию — `Alt` (или левый `Super`).
+
+### Wi‑Fi без кабеля
+
+- **Быстро:** на телефоне включи «Отладка по беспроводной сети», затем в ShadePhone нажми **«Подключить по Wi‑Fi»**. Приложение сначала ищет телефон через mDNS, затем пробует классический `adb tcpip 5555` через USB.
+- **По коду:** «Отладка по беспроводной сети» → «Сопряжение устройства с кодом»; введи IP:порт и код в блоке «Сопряжение по коду».
+- Порт беспроводной отладки меняется после перезагрузки — приложение находит его заново через mDNS.
+
+## CLI
+
+CLI живёт в `bin/shadephone.js` и использует тот же adb/scrcpy.
+
+```bash
+# поставить команду глобально (по желанию)
+pnpm link --global
+
+shadephone devices
+shadephone wifi connect
+shadephone wifi pair 192.168.0.102:37123 123456
+shadephone mirror --preset turbo
+shadephone mirror --serial 192.168.0.102:40867 --max-fps 90 --bitrate 20M
+shadephone screenshot shot.png
+shadephone open https://example.com
+shadephone app com.android.settings
+shadephone install app.apk
+shadephone tap 540 1200
+shadephone swipe 540 1800 540 600 300
+shadephone doctor
+shadephone setup
+```
+
+Без глобальной установки: `node bin/shadephone.js <команда>`.
+
+Переменные окружения: `SCRCPY_DIR` (папка с `adb.exe` и `scrcpy.exe`), `SHADEPHONE_HOME` (папка данных, по умолчанию `%APPDATA%\ShadePhone`), `SHADEPHONE_MIRROR` (URL‑префикс зеркала для скачивания scrcpy).
+
+## Плагин для DeepSeek Harness
+
+В папке `dsh-plugin/` лежит локальный бандл `\@shadephone/dsh-plugin`. Он добавляет в DSH пять инструментов:
+
+| Инструмент | Что делает |
+| --- | --- |
+| `phone_status` | устройства, serial, транспорт, Android, заряд, найденные adb/scrcpy |
+| `phone_screenshot` | PNG‑скриншот телефона в `%TEMP%\shadephone`, возвращает путь |
+| `phone_tap` | тап по координатам (пиксели телефона) |
+| `phone_swipe` | свайп с длительностью |
+| `phone_open` | URL в браузере телефона или запуск приложения по package name |
+
+Установка из рабочей копии:
+
+```bash
+cd dsh-plugin
+pnpm install --ignore-workspace
+```
+
+Затем в DeepSeek Harness: **Plugins → Add plugin → папка dsh-plugin** (или через `plugin_manager install_bundle` с абсолютным путём). Плагин ссылается на `../src/core`, поэтому ставить его нужно из этой рабочей копии, а не из упакованного tarball. Десктопное приложение при этом может быть не запущено — плагин общается с adb напрямую.
+
+## Как это устроено
+
+```
+shadephone/
+├── electron/            Electron main + preload (трей, IPC, запуск scrcpy)
+│   ├── main.js
+│   └── preload.js
+├── src/core/            общие модули без Electron (тестируются обычным Node)
+│   ├── adb.js           adb: devices, wifi/mDNS, pairing, screenshot, open, app
+│   ├── binaries.js      поиск adb.exe/scrcpy.exe
+│   ├── download.js      загрузка и распаковка scrcpy 5.2
+│   ├── presets.js       пресеты и сборка аргументов scrcpy
+│   └── settings.js      настройки (%APPDATA%\ShadePhone\settings.json)
+├── src/renderer/        UI: HTML + CSS + ванильный JS (obsidian-gold)
+├── bin/shadephone.js    CLI
+├── dsh-plugin/          плагин DeepSeek Harness
+├── assets/              иконки (icon.ico, icon.png, tray.png)
+├── docs/screenshots/    скриншоты для README
+├── scripts/             make-icons.py, fetch-scrcpy.js
+├── test/                node:test юнит-тесты
+└── .github/workflows/   сборка и релиз на GitHub Actions
+```
+
+- Настройки: `%APPDATA%\ShadePhone\settings.json`.
+- Скачанный scrcpy: `%APPDATA%\ShadePhone\scrcpy`.
+- Приложение только запускает `adb.exe` и `scrcpy.exe` — ничего не патчит и не ставит драйверы.
+- Электрон-окно: `titleBarOverlay`, контекстная изоляция + sandbox в рендерере, весь файловый доступ и спавн процессов только в main через IPC.
+
+## Разработка
+
+```bash
+pnpm install
+pnpm test          # node:test — 11 тестов
+pnpm start         # запуск Electron в dev-режиме
+pnpm fetch:scrcpy  # положить scrcpy 5.2 в vendor/scrcpy для сборки
+pnpm dist          # NSIS installer + zip в dist/
+```
+
+Сборка на GitHub: пуш в `main` запускает `.github/workflows/build.yml` (Windows runner): тесты → fetch scrcpy → electron-builder → artifact. Тег `v*` дополнительно публикует GitHub Release с `.exe` и `.zip`.
+
+### Траблшутинг
+
+- **`ELECTRON_RUN_AS_NODE=1`** в окружении ломает запуск Electron (он стартует как Node). Убери переменную перед `pnpm start`.
+- Если проект лежит внутри папки с **Low Mandatory Level** (бывает у песочницы DSH), Electron падает с `0x80000003` / `0xc0000005`. Подними метку: `icacls "путь\к\shadephone" /setintegritylevel "(OI)(CI)Medium" /T`.
+- `adb devices` показывает `unauthorized` — подтверди ключ RSA на телефоне.
+- Для Samsung при проблемах с USB — Samsung USB Driver / Smart Switch.
+- Закрой зеркалирование Phone Link: оно может конкурировать за Wi‑Fi Direct.
+
+## Лицензия
+
+Код ShadePhone — [MIT](LICENSE). В релизную сборку входит scrcpy (Apache-2.0), adb (Apache-2.0) и Electron (MIT) — см. [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+---
+
+**SHADEISNOTREAL COMPANY** · Real work. Not real people. · Real work. Not real lag.

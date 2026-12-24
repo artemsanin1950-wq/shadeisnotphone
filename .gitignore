@@ -1,0 +1,12 @@
+node_modules/
+dist/
+vendor/
+.tmp-data/
+.tmp/
+.tmp-electron-test/
+.tmp-*
+__pycache__/
+*.log
+*.zip
+Thumbs.db
+.DS_Store
