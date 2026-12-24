@@ -8,7 +8,11 @@ let presetsBuilt = false;
 let lastConnKey = '';
 let downloadLive = null;
 let dlBusy = false;
-const EMPTY_DEFAULT = 'Подключи Android по USB — ShadePhone сам увидит его через adb.';
+let previewPending = false;
+let previewLastAt = 0;
+let previewShownFor = null;
+let previewAttemptFor = null;
+const EMPTY_DEFAULT = 'Включи отладку по USB и подключи кабель — телефон появится здесь сам.';
 
 function $(id) { return document.getElementById(id); }
 function esc(v) {
@@ -114,6 +118,45 @@ function renderConnList() {
   }).join('');
 }
 
+function clearPreview() {
+  const img = $('phonePreview');
+  if (img) { img.classList.add('hidden'); img.removeAttribute('src'); }
+  const fb = $('phoneFallback');
+  if (fb) fb.classList.remove('hidden');
+  previewShownFor = null;
+}
+
+function showPreview(serial, dataUrl) {
+  if (!serial || !dataUrl) return;
+  const img = $('phonePreview');
+  img.src = dataUrl;
+  img.classList.remove('hidden');
+  $('phoneFallback').classList.add('hidden');
+  previewShownFor = serial;
+}
+
+async function refreshPreview(force) {
+  if (!state || previewPending) return;
+  if (state.mirror && state.mirror.running && !force) return;
+  if (!force && document.visibilityState !== 'visible') return;
+  if (!force && Date.now() - previewLastAt < 6000) return;
+  const dev = chosenDevice();
+  if (!dev) return;
+  previewPending = true;
+  previewLastAt = Date.now();
+  try {
+    const res = await api.getPreview(dev.serial);
+    if (res && res.ok && res.serial && res.dataUrl) {
+      const cur = chosenDevice();
+      if (cur && cur.serial === res.serial) showPreview(res.serial, res.dataUrl);
+    }
+  } catch (err) {
+    /* preview is optional: keep the placeholder on failure */
+  } finally {
+    previewPending = false;
+  }
+}
+
 function applyState(next) {
   if (!next) return;
   state = next;
@@ -186,6 +229,8 @@ function applyState(next) {
   document.querySelectorAll('input.switch[data-setting]').forEach(function (el) {
     el.checked = Boolean(state.settings[el.dataset.setting]);
   });
+  const kb = $('keyboardMode');
+  if (kb) kb.value = state.settings.keyboardMode || 'uhid';
 
   if (!presetsBuilt && state.presets && state.presets.length) {
     $('presetGrid').innerHTML = state.presets.map(function (p) {
@@ -202,6 +247,14 @@ function applyState(next) {
 
   if (!(downloadLive && downloadLive.active)) updateDownloadUI(state.download || { active: false, phase: 'idle', percent: 0 });
   renderConnList();
+
+  const serialNow = chosen ? chosen.serial : null;
+  if (serialNow && serialNow !== previewAttemptFor) {
+    previewAttemptFor = serialNow;
+    previewLastAt = 0;
+    clearPreview();
+  }
+  if (serialNow && !running) refreshPreview(false);
 }
 
 function guard(fn) {
@@ -234,7 +287,7 @@ function bindEvents() {
       if (!res.ok) toast(res.message || res.error || 'Не удалось запустить зеркало', 'error');
     } finally {
       $('btnMirror').disabled = false;
-      $('btnMirror').innerHTML = '▶&nbsp; Зеркалить экран';
+      $('btnMirror').textContent = 'Зеркалить экран';
       if (state) applyState(state);
     }
   }));
@@ -331,6 +384,25 @@ function bindEvents() {
     toast(s.binaries.found ? 'scrcpy найден' : 'scrcpy не найден — скачай или укажи папку', s.binaries.found ? 'ok' : 'error');
   }));
 
+  $('keyboardMode').addEventListener('change', guard(async function (e) {
+    const res = await api.saveSettings({ keyboardMode: e.target.value });
+    if (res.state) applyState(res.state);
+    if (res.ok) toast(e.target.value === 'uhid' ? 'Ввод: UHID. Выбери русскую раскладку физической клавиатуры на телефоне.' : 'Ввод: SDK. Работает только ASCII; перезапусти зеркало.', 'ok');
+    else toast(res.error || 'Не удалось сохранить режим ввода', 'error');
+  }));
+
+  $('btnKeyboardSettings').addEventListener('click', guard(async function () {
+    const res = await api.openKeyboardSettings(selectedSerial);
+    if (res && res.ok) toast('На телефоне открыты настройки физической клавиатуры', 'ok');
+    else toast((res && (res.message || res.error)) || 'Не удалось открыть настройки клавиатуры', 'error');
+  }));
+
+  $('btnSwitchLayout').addEventListener('click', guard(async function () {
+    const res = await api.switchKeyboardLayout(selectedSerial);
+    if (res && res.ok) toast('Раскладка клавиатуры на телефоне переключена', 'ok');
+    else toast((res && (res.message || res.error)) || 'Не удалось переключить раскладку', 'error');
+  }));
+
   document.addEventListener('change', guard(async function (e) {
     if (!e.target || !e.target.matches || !e.target.matches('input.switch[data-setting]')) return;
     const key = e.target.dataset.setting;
@@ -365,6 +437,10 @@ async function init() {
   });
   api.onDownload(function (st) { downloadLive = st; updateDownloadUI(st); });
   api.onNotice(function (n) { toast(n && n.text ? n.text : '', n && n.kind === 'error' ? 'error' : 'info'); });
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') { previewLastAt = 0; refreshPreview(false); }
+  });
 
   bindEvents();
   try { applyState(await api.getState()); }

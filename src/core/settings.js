@@ -11,6 +11,7 @@ const DEFAULTS = Object.freeze({
   turnScreenOff: false,
   autoMirrorOnConnect: false,
   scrcpyDir: '',
+  keyboardMode: 'uhid',
 });
 
 function normalizeSettings(raw) {
@@ -23,6 +24,7 @@ function normalizeSettings(raw) {
     turnScreenOff: typeof src.turnScreenOff === 'boolean' ? src.turnScreenOff : DEFAULTS.turnScreenOff,
     autoMirrorOnConnect: typeof src.autoMirrorOnConnect === 'boolean' ? src.autoMirrorOnConnect : DEFAULTS.autoMirrorOnConnect,
     scrcpyDir: typeof src.scrcpyDir === 'string' ? src.scrcpyDir : DEFAULTS.scrcpyDir,
+    keyboardMode: src.keyboardMode === 'sdk' || src.keyboardMode === 'uhid' ? src.keyboardMode : DEFAULTS.keyboardMode,
   };
 }
 

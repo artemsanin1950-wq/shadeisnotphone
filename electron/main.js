@@ -169,6 +169,7 @@ async function startMirror(serialArg) {
     audio: settings.audio,
     stayAwake: settings.stayAwake,
     turnScreenOff: settings.turnScreenOff,
+    keyboardMode: settings.keyboardMode,
     windowTitle: 'ShadePhone — ' + model,
   });
 
@@ -219,6 +220,55 @@ function stopMirror() {
   if (!mirrorState.running || !mirrorState.proc) return { ok: false, error: 'not_running' };
   try { mirrorState.proc.kill(); } catch (err) { return { ok: false, error: err.message }; }
   return { ok: true };
+}
+
+let previewBusy = false;
+
+async function getPreview(serialArg) {
+  if (!bins || !bins.found) return { ok: false, error: 'no_binaries' };
+  if (previewBusy) return { ok: false, error: 'busy' };
+  const live = deviceList.filter((d) => d.state === 'device');
+  let dev = serialArg ? live.find((d) => d.serial === serialArg) : null;
+  if (!dev) dev = live.find((d) => d.type === 'usb') || live[0] || null;
+  if (!dev) return { ok: false, error: 'no_device' };
+  previewBusy = true;
+  try {
+    const buf = await adb.getScreenshotBuffer(bins.adb, dev.serial);
+    let img = nativeImage.createFromBuffer(buf);
+    let dataUrl = '';
+    if (!img.isEmpty()) {
+      const size = img.getSize();
+      const w = 260;
+      const h = Math.max(1, Math.round(w * size.height / Math.max(1, size.width)));
+      img = img.resize({ width: w, height: h });
+      dataUrl = img.toDataURL();
+    } else {
+      dataUrl = 'data:image/png;base64,' + buf.toString('base64');
+    }
+    return { ok: true, serial: dev.serial, dataUrl, at: Date.now() };
+  } catch (err) {
+    return { ok: false, error: err && err.message ? err.message : String(err) };
+  } finally {
+    previewBusy = false;
+  }
+}
+
+async function switchKeyboardLayout(serial) {
+  if (!bins || !bins.found) return { ok: false, error: 'no_binaries' };
+  const live = deviceList.filter((d) => d.state === 'device');
+  const dev = serial ? live.find((d) => d.serial === serial) : (live.find((d) => d.type === 'usb') || live[0]);
+  if (!dev) return { ok: false, error: 'no_device' };
+  const r = await adb.runAdb(bins.adb, ['-s', dev.serial, 'shell', 'input', 'keycombination', '113', '62']);
+  return { ok: r.ok, message: ((r.stdout || '') + ' ' + (r.stderr || '')).trim() };
+}
+
+async function openKeyboardSettings(serial) {
+  if (!bins || !bins.found) return { ok: false, error: 'no_binaries' };
+  const live = deviceList.filter((d) => d.state === 'device');
+  const dev = serial ? live.find((d) => d.serial === serial) : (live.find((d) => d.type === 'usb') || live[0]);
+  if (!dev) return { ok: false, error: 'no_device' };
+  const r = await adb.runAdb(bins.adb, ['-s', dev.serial, 'shell', 'am', 'start', '-a', 'android.settings.HARD_KEYBOARD_SETTINGS']);
+  return { ok: r.ok, message: ((r.stdout || '') + ' ' + (r.stderr || '')).trim() };
 }
 
 async function runDownload() {
@@ -301,11 +351,11 @@ function createWindow() {
     minWidth: 1000,
     minHeight: 680,
     show: false,
-    backgroundColor: '#08090d',
+    backgroundColor: '#f3f4f7',
     title: 'ShadePhone',
     icon: path.join(__dirname, '..', 'assets', 'icon.ico'),
     titleBarStyle: 'hidden',
-    titleBarOverlay: { color: '#0a0b10', symbolColor: '#d4af5a', height: 46 },
+    titleBarOverlay: { color: '#f3f4f7', symbolColor: '#3b3b3b', height: 46 },
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -375,6 +425,9 @@ function registerShortcuts() {
 function registerIpc() {
   ipcMain.handle('state:get', () => getState());
   ipcMain.handle('devices:refresh', async () => { await refreshDevices(); return getState(); });
+  ipcMain.handle('phone:preview', (_e, serial) => getPreview(serial));
+  ipcMain.handle('phone:keyboardSettings', (_e, serial) => openKeyboardSettings(serial));
+  ipcMain.handle('phone:switchKeyboardLayout', (_e, serial) => switchKeyboardLayout(serial));
 
   ipcMain.handle('mirror:start', async (_e, serial) => {
     const r = await startMirror(serial);

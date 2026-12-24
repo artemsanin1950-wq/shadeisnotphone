@@ -22,6 +22,9 @@ function buildScrcpyArgs(opts = {}) {
 
   if (opts.serial) args.push('-s', String(opts.serial));
 
+  const keyboardMode = opts.keyboardMode === undefined ? 'uhid' : opts.keyboardMode;
+  if (keyboardMode && keyboardMode !== 'disabled') args.push('--keyboard=' + keyboardMode);
+
   const fps = Number.isFinite(opts.maxFps) ? opts.maxFps : preset.maxFps;
   if (fps > 0) args.push('--max-fps=' + fps);
 
