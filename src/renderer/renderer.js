@@ -44,6 +44,7 @@ function chosenDevice() {
 
 function toast(text, kind) {
   if (!text) return;
+  if (window.ShadephoneI18n) text = window.ShadephoneI18n.t(text);
   const box = $('toasts');
   if (!box) return;
   const el = document.createElement('div');
@@ -249,9 +250,13 @@ function applyState(next) {
   if (!next) return;
   state = next;
 
+  const languageName = ['ru', 'en', 'zh'].includes(state.settings.language) ? state.settings.language : 'ru';
+  if (window.ShadephoneI18n) window.ShadephoneI18n.setLang(languageName);
+
   const themeName = state.settings.theme === 'dark' ? 'dark' : 'light';
   if (document.documentElement.dataset.theme !== themeName) document.documentElement.dataset.theme = themeName;
-  document.querySelectorAll('.theme-btn').forEach(function (b) { b.classList.toggle('active', b.dataset.themeChoice === themeName); });
+  document.querySelectorAll('.theme-btn[data-theme-choice]').forEach(function (b) { b.classList.toggle('active', b.dataset.themeChoice === themeName); });
+  document.querySelectorAll('.lang-btn').forEach(function (b) { b.classList.toggle('active', b.dataset.langChoice === languageName); });
 
   $('versionTag').textContent = 'v' + state.version;
   $('aboutVersion').textContent = state.version;
@@ -311,8 +316,9 @@ function applyState(next) {
 
   const wifiLive = live.find(function (d) { return d.type === 'wifi'; });
   const wifiAny = state.devices.some(function (d) { return d.type === 'wifi'; });
-  let wifiText = wifiLive ? 'Wi‑Fi подключён · ' + wifiLive.serial : 'Wi‑Fi не подключён';
-  if (wifiLive && state.settings.wifiOptimize) wifiText += ' · лёгкий профиль';
+  const tr = function (x) { return window.ShadephoneI18n ? window.ShadephoneI18n.t(x) : x; };
+  let wifiText = wifiLive ? tr('Wi‑Fi подключён') + ' · ' + wifiLive.serial : tr('Wi‑Fi не подключён');
+  if (wifiLive && state.settings.wifiOptimize) wifiText += ' · ' + tr('лёгкий профиль');
   $('wifiInfo').textContent = wifiText;
   $('wifiInfo').classList.toggle('on', Boolean(wifiLive));
   $('btnWifiDisconnect').classList.toggle('hidden', !wifiAny);
@@ -350,6 +356,7 @@ function applyState(next) {
   }
   syncLivePreview();
   if (serialNow && !running && !liveStream) refreshPreview(false);
+  if (window.ShadephoneI18n) window.ShadephoneI18n.translateDom();
 }
 
 function guard(fn) {
@@ -362,11 +369,18 @@ function bindEvents() {
   document.querySelectorAll('.nav-item').forEach(function (b) {
     b.addEventListener('click', function () { showPage(b.dataset.page); });
   });
-  document.querySelectorAll('.theme-btn').forEach(function (b) {
+  document.querySelectorAll('.theme-btn[data-theme-choice]').forEach(function (b) {
     b.addEventListener('click', guard(async function () {
       const res = await api.saveSettings({ theme: b.dataset.themeChoice });
       if (res.state) applyState(res.state);
       if (!res.ok) toast(res.error || 'Не удалось сохранить тему', 'error');
+    }));
+  });
+  document.querySelectorAll('.lang-btn').forEach(function (b) {
+    b.addEventListener('click', guard(async function () {
+      const res = await api.saveSettings({ language: b.dataset.langChoice });
+      if (res && res.ok) { location.reload(); return; }
+      toast((res && res.error) || 'Не удалось сохранить язык', 'error');
     }));
   });
 

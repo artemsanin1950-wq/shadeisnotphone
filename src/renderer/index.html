@@ -177,7 +177,7 @@
             <input type="checkbox" class="switch" data-setting="turnScreenOff">
           </label>
           <label class="toggle-row">
-            <div><b>Лёгкий профиль для Wi‑Fi</b><span>30 fps · 3 Мбит · 960 px · без звука — чтобы зеркало не захлёбывалось на медленной сети.</span></div>
+            <div><b>Лёгкий профиль для Wi‑Fi</b><span>30 fps · 3 Мбит · 960 px · звук включён — чтобы зеркало не захлёбывалось на медленной сети.</span></div>
             <input type="checkbox" class="switch" data-setting="wifiOptimize">
           </label>
         </div>
@@ -229,6 +229,7 @@
         <div class="card settings-card">
           <h3>Поведение</h3>
           <div class="kv"><span>Тема оформления</span><span class="theme-switch"><button type="button" class="theme-btn" data-theme-choice="light">Светлая</button><button type="button" class="theme-btn" data-theme-choice="dark">Тёмная</button></span></div>
+          <div class="kv"><span>Язык интерфейса</span><span class="theme-switch" id="langSwitch"><button type="button" class="theme-btn lang-btn" data-lang-choice="ru">RU</button><button type="button" class="theme-btn lang-btn" data-lang-choice="en">EN</button><button type="button" class="theme-btn lang-btn" data-lang-choice="zh">中文</button></span></div>
           <label class="toggle-row">
             <div><b>Автоматически запускать зеркало</b><span>Когда телефон появляется в сети, а зеркала ещё нет — запустить с текущим пресетом.</span></div>
             <input type="checkbox" class="switch" data-setting="autoMirrorOnConnect">
@@ -314,6 +315,7 @@
   </div>
 </div>
 <div id="toasts" class="toasts"></div>
-<script src="renderer.js"></script>
+<script src="i18n.js"></script>
+  <script src="renderer.js"></script>
 </body>
 </html>

@@ -263,7 +263,7 @@ async function startMirror(serialArg) {
   const args = buildScrcpyArgs({
     serial: chosen.serial,
     preset: settings.preset,
-    audio: wifiLight ? false : settings.audio,
+    audio: settings.audio,
     stayAwake: settings.stayAwake,
     turnScreenOff: settings.turnScreenOff,
     keyboardMode: settings.keyboardMode,

@@ -14,6 +14,7 @@ const DEFAULTS = Object.freeze({
   keyboardMode: 'uhid',
   theme: 'light',
   wifiOptimize: true,
+  language: 'ru',
 });
 
 function normalizeSettings(raw) {
@@ -29,6 +30,7 @@ function normalizeSettings(raw) {
     keyboardMode: src.keyboardMode === 'sdk' || src.keyboardMode === 'uhid' ? src.keyboardMode : DEFAULTS.keyboardMode,
     theme: src.theme === 'dark' || src.theme === 'light' ? src.theme : DEFAULTS.theme,
     wifiOptimize: typeof src.wifiOptimize === 'boolean' ? src.wifiOptimize : DEFAULTS.wifiOptimize,
+    language: ['ru', 'en', 'zh'].includes(src.language) ? src.language : DEFAULTS.language,
   };
 }
 

@@ -39,3 +39,9 @@ test('theme and Wi-Fi optimize settings have safe defaults', () => {
   assert.equal(normalizeSettings({ theme: 'neon' }).theme, 'light');
   assert.equal(normalizeSettings({ wifiOptimize: false }).wifiOptimize, false);
 });
+test('interface language defaults to Russian and accepts only ru / en / zh', () => {
+  assert.equal(normalizeSettings({}).language, 'ru');
+  assert.equal(normalizeSettings({ language: 'en' }).language, 'en');
+  assert.equal(normalizeSettings({ language: 'zh' }).language, 'zh');
+  assert.equal(normalizeSettings({ language: 'de' }).language, 'ru');
+});
