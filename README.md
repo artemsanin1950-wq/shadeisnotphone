@@ -199,7 +199,7 @@ shadeisnotphone/
 
 ```bash
 pnpm install
-pnpm test          # node:test — 13 тестов
+pnpm test          # node:test — 14 тестов
 pnpm start         # запуск Electron в dev-режиме
 pnpm fetch:scrcpy  # положить scrcpy 5.2 в vendor/scrcpy для сборки
 pnpm dist          # NSIS installer + zip в dist/
@@ -215,6 +215,24 @@ pnpm dist          # NSIS installer + zip в dist/
 - Для Samsung при проблемах с USB — Samsung USB Driver / Smart Switch.
 - Закрой зеркалирование Phone Link: оно может конкурировать за Wi‑Fi Direct.
 - **Wi‑Fi тормозит?** Проверь частоту: 5 ГГц заметно стабильнее 2.4 ГГц. На 2.4 ГГц пинг до телефона может скакать 20–230 мс при 78 Мбит/с — тогда помогает только 5 ГГц или USB. В shadeisnotphone для Wi‑Fi уже включён лёгкий профиль (30 fps · 3 Мбит · 960 px · звук остаётся).
+
+## Contributors
+
+<table>
+  <tr>
+    <td align="center" valign="top" width="200">
+      <a href="https://github.com/artemsanin1950-wq"><img src="https://avatars.githubusercontent.com/u/231916755?v=4&s=180" width="110" height="110" alt="Shadeisreal"><br><b>Shadeisreal</b></a><br>
+      <sub>Founder · product · QA</sub>
+    </td>
+    <td align="center" valign="top" width="200">
+      <img src="https://raw.githubusercontent.com/artemsanin1950-wq/shadeisnotphone/main/assets/icon-256.png" width="110" height="110" alt="DEEPSEEK"><br>
+      <b>DEEPSEEK</b><br>
+      <sub>AI developer · architecture · UI · release</sub>
+    </td>
+  </tr>
+</table>
+
+<sub>SHADEISNOTREAL COMPANY · Real work. Not real people.</sub>
 
 ## Лицензия
 
