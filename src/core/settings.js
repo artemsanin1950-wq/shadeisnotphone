@@ -12,6 +12,8 @@ const DEFAULTS = Object.freeze({
   autoMirrorOnConnect: false,
   scrcpyDir: '',
   keyboardMode: 'uhid',
+  theme: 'light',
+  wifiOptimize: true,
 });
 
 function normalizeSettings(raw) {
@@ -25,6 +27,8 @@ function normalizeSettings(raw) {
     autoMirrorOnConnect: typeof src.autoMirrorOnConnect === 'boolean' ? src.autoMirrorOnConnect : DEFAULTS.autoMirrorOnConnect,
     scrcpyDir: typeof src.scrcpyDir === 'string' ? src.scrcpyDir : DEFAULTS.scrcpyDir,
     keyboardMode: src.keyboardMode === 'sdk' || src.keyboardMode === 'uhid' ? src.keyboardMode : DEFAULTS.keyboardMode,
+    theme: src.theme === 'dark' || src.theme === 'light' ? src.theme : DEFAULTS.theme,
+    wifiOptimize: typeof src.wifiOptimize === 'boolean' ? src.wifiOptimize : DEFAULTS.wifiOptimize,
   };
 }
 

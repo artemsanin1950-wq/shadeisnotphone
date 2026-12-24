@@ -12,6 +12,10 @@ let previewPending = false;
 let previewLastAt = 0;
 let previewShownFor = null;
 let previewAttemptFor = null;
+let liveStream = null;
+let livePending = false;
+let liveKey = null;
+let liveAttemptAt = 0;
 const EMPTY_DEFAULT = 'Включи отладку по USB и подключи кабель — телефон появится здесь сам.';
 
 function $(id) { return document.getElementById(id); }
@@ -57,6 +61,8 @@ function toast(text, kind) {
 function showPage(name) {
   document.querySelectorAll('.page').forEach(function (p) { p.classList.toggle('active', p.id === 'page-' + name); });
   document.querySelectorAll('.nav-item').forEach(function (b) { b.classList.toggle('active', b.dataset.page === name); });
+  const content = document.querySelector('.content');
+  if (content) content.scrollTop = 0;
 }
 
 function renderLog() {
@@ -118,25 +124,107 @@ function renderConnList() {
   }).join('');
 }
 
+function liveKeyForState() {
+  if (!state || !state.binaries.found) return null;
+  if (liveDevices().length === 0) return null;
+  return state.mirror && state.mirror.running ? 'mirror' : 'preview';
+}
+
+function applyLiveVisibility() {
+  const v = $('phoneVideo');
+  if (!v) return;
+  const img = $('phonePreview');
+  const fb = $('phoneFallback');
+  const live = Boolean(liveStream);
+  v.classList.toggle('hidden', !live);
+  if (live) { img.classList.add('hidden'); fb.classList.add('hidden'); return; }
+  const hasStill = Boolean(previewShownFor && img.getAttribute('src'));
+  img.classList.toggle('hidden', !hasStill);
+  fb.classList.toggle('hidden', hasStill);
+}
+
+function stopLiveVideo() {
+  if (liveStream) {
+    try { liveStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+    liveStream = null;
+  }
+  const v = $('phoneVideo');
+  if (v) { try { v.pause(); } catch (e) {} v.srcObject = null; }
+  liveKey = null;
+  applyLiveVisibility();
+}
+
+async function startLiveVideo(key) {
+  if (livePending || liveStream) return;
+  livePending = true;
+  liveAttemptAt = Date.now();
+  let stream = null;
+  try {
+    stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+    if (liveKey !== key || !state) {
+      stream.getTracks().forEach(function (t) { t.stop(); });
+      return;
+    }
+    liveStream = stream;
+    const v = $('phoneVideo');
+    v.srcObject = stream;
+    try { await v.play(); } catch (e) {}
+    applyLiveVisibility();
+    const track = stream.getVideoTracks()[0];
+    if (track) track.addEventListener('ended', function () {
+      if (liveStream === stream) {
+        liveStream = null;
+        liveKey = null;
+        liveAttemptAt = 0;
+        applyLiveVisibility();
+      }
+    });
+  } catch (err) {
+    if (stream) { try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} }
+  } finally {
+    livePending = false;
+  }
+}
+
+function syncLivePreview() {
+  if (!state) return;
+  const want = liveKeyForState();
+  if (!want) {
+    if (liveStream || liveKey) stopLiveVideo();
+    return;
+  }
+  if (liveStream && liveKey === want) return;
+  if (liveKey !== want) {
+    if (liveStream || liveKey) stopLiveVideo();
+    liveKey = want;
+    liveAttemptAt = 0;
+  }
+  if (livePending) return;
+  if (Date.now() - liveAttemptAt < 900) return;
+  startLiveVideo(want);
+}
+
 function clearPreview() {
   const img = $('phonePreview');
   if (img) { img.classList.add('hidden'); img.removeAttribute('src'); }
   const fb = $('phoneFallback');
-  if (fb) fb.classList.remove('hidden');
+  if (fb && !liveStream) fb.classList.remove('hidden');
   previewShownFor = null;
 }
 
 function showPreview(serial, dataUrl) {
   if (!serial || !dataUrl) return;
+  previewShownFor = serial;
   const img = $('phonePreview');
   img.src = dataUrl;
-  img.classList.remove('hidden');
-  $('phoneFallback').classList.add('hidden');
-  previewShownFor = serial;
+  if (!liveStream) {
+    img.classList.remove('hidden');
+    $('phoneFallback').classList.add('hidden');
+  }
 }
 
 async function refreshPreview(force) {
-  if (!state || previewPending) return;
+  if (!state || previewPending || liveStream) return;
   if (state.mirror && state.mirror.running && !force) return;
   if (!force && document.visibilityState !== 'visible') return;
   if (!force && Date.now() - previewLastAt < 6000) return;
@@ -160,6 +248,10 @@ async function refreshPreview(force) {
 function applyState(next) {
   if (!next) return;
   state = next;
+
+  const themeName = state.settings.theme === 'dark' ? 'dark' : 'light';
+  if (document.documentElement.dataset.theme !== themeName) document.documentElement.dataset.theme = themeName;
+  document.querySelectorAll('.theme-btn').forEach(function (b) { b.classList.toggle('active', b.dataset.themeChoice === themeName); });
 
   $('versionTag').textContent = 'v' + state.version;
   $('aboutVersion').textContent = state.version;
@@ -219,7 +311,9 @@ function applyState(next) {
 
   const wifiLive = live.find(function (d) { return d.type === 'wifi'; });
   const wifiAny = state.devices.some(function (d) { return d.type === 'wifi'; });
-  $('wifiInfo').textContent = wifiLive ? 'Wi‑Fi подключён · ' + wifiLive.serial : 'Wi‑Fi не подключён';
+  let wifiText = wifiLive ? 'Wi‑Fi подключён · ' + wifiLive.serial : 'Wi‑Fi не подключён';
+  if (wifiLive && state.settings.wifiOptimize) wifiText += ' · лёгкий профиль';
+  $('wifiInfo').textContent = wifiText;
   $('wifiInfo').classList.toggle('on', Boolean(wifiLive));
   $('btnWifiDisconnect').classList.toggle('hidden', !wifiAny);
 
@@ -254,7 +348,8 @@ function applyState(next) {
     previewLastAt = 0;
     clearPreview();
   }
-  if (serialNow && !running) refreshPreview(false);
+  syncLivePreview();
+  if (serialNow && !running && !liveStream) refreshPreview(false);
 }
 
 function guard(fn) {
@@ -267,6 +362,14 @@ function bindEvents() {
   document.querySelectorAll('.nav-item').forEach(function (b) {
     b.addEventListener('click', function () { showPage(b.dataset.page); });
   });
+  document.querySelectorAll('.theme-btn').forEach(function (b) {
+    b.addEventListener('click', guard(async function () {
+      const res = await api.saveSettings({ theme: b.dataset.themeChoice });
+      if (res.state) applyState(res.state);
+      if (!res.ok) toast(res.error || 'Не удалось сохранить тему', 'error');
+    }));
+  });
+
   $('btnGoQuality').addEventListener('click', function () { showPage('quality'); });
   $('btnGoHelp').addEventListener('click', function () { showPage('help'); });
 
@@ -439,8 +542,9 @@ async function init() {
   api.onNotice(function (n) { toast(n && n.text ? n.text : '', n && n.kind === 'error' ? 'error' : 'info'); });
 
   document.addEventListener('visibilitychange', function () {
-    if (document.visibilityState === 'visible') { previewLastAt = 0; refreshPreview(false); }
+    if (document.visibilityState === 'visible') { previewLastAt = 0; syncLivePreview(); refreshPreview(false); }
   });
+  setInterval(syncLivePreview, 1000);
 
   bindEvents();
   try { applyState(await api.getState()); }

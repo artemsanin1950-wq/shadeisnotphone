@@ -11,9 +11,12 @@ ShadePhone — маленькое приложение (Electron + scrcpy + adb)
 - **Зеркало через scrcpy** — низкая задержка по USB (~30–60 мс) и нормальная по Wi‑Fi (~70–150 мс). Не стрим через облако.
 - **Автопоиск телефона** — USB и Wi‑Fi (mDNS или `adb tcpip 5555`), несколько транспортов одновременно.
 - **Wi‑Fi-сопряжение по коду** — как в «Отладке по беспроводной сети» Android 11+.
-- **Живое превью телефона** — в карточке устройства показывается настоящий экран телефона (как в Phone Link), а не абстрактная иконка. Обновляется каждые ~8 секунд.
+- **Живое превью телефона** — не скриншот раз в 8 секунд, а настоящее видео в карточке: фоновый scrcpy-поток (~30 fps) идёт в мини-телефон, пока ты листаешь экран. Когда открыто зеркало, туда транслируется его окно.
 - **Русская клавиатура** — режим `--keyboard=uhid`: кириллица, эмодзи и автозамена без `Could not inject char`.
 - **Пресеты** — Турбо (120 fps / 24 Мбит), Баланс (60 fps / 12 Мбит), Качество (60 fps / 32 Мбит).
+- **Две темы** — светлая бело-синяя и тёмная; переключаются в «Настройках». Шрифт — Golos Text (OFL, лежит локально).
+- **Лёгкий Wi‑Fi-профиль** — для Wi‑Fi-зеркала автоматически 30 fps · 3 Мбит · 960 px · без звука, чтобы не захлёбывался даже медленный 2.4 ГГц.
+- **Иконка DeepestSeek** — портретный аватар приложения стоит и в окне, и на окне scrcpy (иконка вшивается в exe при сборке).
 - **Тонкие настройки** — звук телефона на ПК, не давать экрану гаснуть, погасить экран телефона при старте зеркала.
 - **Трей и горячие клавиши** — окно закрывается в трей, зеркало запускается/останавливается без мыши.
 - **Автозапуск зеркала** — когда телефон появляется в сети (опционально).
@@ -24,6 +27,10 @@ ShadePhone — маленькое приложение (Electron + scrcpy + adb)
 | Качество | Настройки |
 | --- | --- |
 | ![Пресеты](docs/screenshots/quality.png) | ![Настройки](docs/screenshots/settings.png) |
+
+| Тёмная тема | Тёмные настройки |
+| --- | --- |
+| ![Тёмная главная](docs/screenshots/home-dark.png) | ![Тёмные настройки](docs/screenshots/settings-dark.png) |
 
 ## Быстрый старт
 
@@ -160,7 +167,7 @@ shadephone/
 │   ├── download.js      загрузка и распаковка scrcpy 5.2
 │   ├── presets.js       пресеты и сборка аргументов scrcpy
 │   └── settings.js      настройки (%APPDATA%\ShadePhone\settings.json)
-├── src/renderer/        UI: HTML + CSS + ванильный JS (светлая Fluent-тема, превью экрана)
+├── src/renderer/        UI: HTML + CSS + ванильный JS (две темы, живое видео-превью)
 ├── bin/shadephone.js    CLI
 ├── dsh-plugin/          плагин DeepSeek Harness
 ├── assets/              иконки (icon.ico, icon.png, tray.png)
@@ -174,14 +181,15 @@ shadephone/
 - Скачанный scrcpy: `%APPDATA%\ShadePhone\scrcpy`.
 - Приложение только запускает `adb.exe` и `scrcpy.exe` — ничего не патчит и не ставит драйверы.
 - Электрон-окно: `titleBarOverlay`, контекстная изоляция + sandbox в рендерере, весь файловый доступ и спавн процессов только в main через IPC.
-- Превью экрана: main делает `adb exec-out screencap -p`, уменьшает через `nativeImage.resize(260px)` и отдаёт data URL в рендерер по IPC.
-- Дизайн: спокойная светлая Fluent-тема, вдохновлённая бесплатными макетами Figma Community (Windows UI kit от Microsoft, Windows 11 UI Kit от David Akhmedbayev) и Phone Link. Без платных ассетов.
+- Превью экрана: при подключённом телефоне main держит фоновый `scrcpy --window-x=-10000` (30 fps, 3 Мбит, 960 px) и рендерер забирает его окно через `getDisplayMedia` в `<video>`. При запуске зеркала поток переключается на окно зеркала. Скриншот через `adb exec-out screencap -p` остался как fallback, если видеопоток недоступен.
+- Дизайн: светлая и тёмная Fluent-темы; вдохновлялись бесплатными макетами Figma Community (Windows UI kit от Microsoft, Windows 11 UI Kit от David Akhmedbayev) и Phone Link. Шрифт — Golos Text (OFL, локально в `assets/fonts`). Без платных ассетов.
+- Иконка: портрет DeepestSeek из `assets/deepestseek-ref.jpg`; `scripts/make-icons.py` делает icon.png/ico/tray, а `scripts/patch-scrcpy-icon.js` через rcedit меняет иконку у bundled `scrcpy.exe`.
 
 ## Разработка
 
 ```bash
 pnpm install
-pnpm test          # node:test — 12 тестов
+pnpm test          # node:test — 13 тестов
 pnpm start         # запуск Electron в dev-режиме
 pnpm fetch:scrcpy  # положить scrcpy 5.2 в vendor/scrcpy для сборки
 pnpm dist          # NSIS installer + zip в dist/
@@ -196,6 +204,7 @@ pnpm dist          # NSIS installer + zip в dist/
 - `adb devices` показывает `unauthorized` — подтверди ключ RSA на телефоне.
 - Для Samsung при проблемах с USB — Samsung USB Driver / Smart Switch.
 - Закрой зеркалирование Phone Link: оно может конкурировать за Wi‑Fi Direct.
+- **Wi‑Fi тормозит?** Проверь частоту: 5 ГГц заметно стабильнее 2.4 ГГц. На 2.4 ГГц пинг до телефона может скакать 20–230 мс при 78 Мбит/с — тогда помогает только 5 ГГц или USB. В ShadePhone для Wi‑Fi уже включён лёгкий профиль (30 fps · 3 Мбит · 960 px · без звука).
 
 ## Лицензия
 

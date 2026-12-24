@@ -28,3 +28,8 @@ adb is distributed by Google as part of the Android Open Source Project.
 - https://github.com/cthackers/adm-zip
 
 ShadePhone's own source code is MIT-licensed; see LICENSE.
+## Golos Text
+
+- Font: Golos Text (variable), locally bundled in assets/fonts
+- License: SIL Open Font License 1.1 (see assets/fonts/GOLOS-TEXT-LICENSE.txt)
+- Source: @fontsource-variable/golos-text

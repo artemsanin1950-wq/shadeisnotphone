@@ -11,9 +11,7 @@
 <div class="app">
   <header class="titlebar">
     <div class="brand">
-      <span class="brand-badge">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="6.8" y="2.6" width="10.4" height="18.8" rx="2.6" stroke="currentColor" stroke-width="1.8"/><path d="M10.4 18.6h3.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-      </span>
+      <img class="brand-avatar" src="../../assets/icon-256.png" alt="">
       <span class="brand-name">ShadePhone</span>
     </div>
     <div class="titlebar-center"><span class="titlebar-dot" id="titleDot"></span><span id="titleStatus">поиск телефона…</span></div>
@@ -88,6 +86,7 @@
             <div class="device-main">
               <div class="phone-shell" id="phoneShell">
                 <img id="phonePreview" class="phone-preview hidden" alt="">
+                <video id="phoneVideo" class="phone-preview hidden" autoplay muted playsinline></video>
                 <div id="phoneFallback" class="phone-fallback">
                   <svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect x="18" y="5" width="28" height="54" rx="7" stroke="currentColor" stroke-width="2.2"/><path d="M28 52h8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
                 </div>
@@ -177,6 +176,10 @@
             <div><b>Погасить экран телефона</b><span>Экран выключится сразу после старта зеркала.</span></div>
             <input type="checkbox" class="switch" data-setting="turnScreenOff">
           </label>
+          <label class="toggle-row">
+            <div><b>Лёгкий профиль для Wi‑Fi</b><span>30 fps · 3 Мбит · 960 px · без звука — чтобы зеркало не захлёбывалось на медленной сети.</span></div>
+            <input type="checkbox" class="switch" data-setting="wifiOptimize">
+          </label>
         </div>
 
         <div class="card keyboard-card">
@@ -218,6 +221,7 @@
 
         <div class="card settings-card">
           <h3>Поведение</h3>
+          <div class="kv"><span>Тема оформления</span><span class="theme-switch"><button type="button" class="theme-btn" data-theme-choice="light">Светлая</button><button type="button" class="theme-btn" data-theme-choice="dark">Тёмная</button></span></div>
           <label class="toggle-row">
             <div><b>Автоматически запускать зеркало</b><span>Когда телефон появляется в сети, а зеркала ещё нет — запустить с текущим пресетом.</span></div>
             <input type="checkbox" class="switch" data-setting="autoMirrorOnConnect">
@@ -264,7 +268,7 @@
               <li>Нажать <b>«Подключить по Wi‑Fi»</b> на вкладке «Устройство».</li>
               <li>Если сеть молчит — раскрыть «Сопряжение по коду» на телефоне и ввести <b>IP:порт</b> и код в приложении.</li>
             </ol>
-            <p class="muted small">Android 11+. Если mDNS режется — используем adb tcpip 5555 через USB.</p>
+            <p class="muted small">Android 11+. Если mDNS режется — используем adb tcpip 5555 через USB. 5 ГГц заметно быстрее 2.4 ГГц; для слабого Wi‑Fi есть лёгкий профиль (30 fps · 3 Мбит · 960 px).</p>
           </div>
           <div class="card help-card">
             <h3>Русский ввод</h3>
@@ -282,7 +286,7 @@
               <li>USB‑кабель напрямую в матплату, не через USB‑хаб.</li>
               <li>Вкладка «Качество» → пресет <b>«Турбо»</b>.</li>
               <li>Закрыть зеркалирование в Phone Link — оно забирает Wi‑Fi Direct.</li>
-              <li>Для Wi‑Fi: 5 ГГц и телефон ближе к роутеру.</li>
+              <li>Для Wi‑Fi: 5 ГГц вместо 2.4 ГГц и телефон ближе к роутеру.</li>
             </ol>
             <p class="muted small">Задержка USB — примерно 30–60 мс, Wi‑Fi — 70–150 мс.</p>
           </div>
@@ -293,8 +297,8 @@
           </div>
           <div class="card help-card">
             <h3>Превью экрана</h3>
-            <p>Миниатюра телефона в карточке устройства — это свежий скриншот экрана.</p>
-            <p class="muted small">Пока телефон заблокирован или экран выключен, вместо превью показывается заглушка. Превью обновляется каждые ~8 секунд, пока окно открыто и зеркало не запущено.</p>
+            <p>Телефон в карточке устройства — живое видео: приложение держит фоновый scrcpy-поток и показывает его прямо в рамке. Когда открыто зеркало, в мини-телефон транслируется его окно.</p>
+            <p class="muted small">Если телефон недоступен или экран выключен — показывается заглушка или последний скриншот. Видео идёт без задержки и обновляется, пока ты листаешь телефон.</p>
           </div>
         </div>
       </section>

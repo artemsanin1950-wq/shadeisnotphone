@@ -13,7 +13,7 @@
   "scripts": {
     "start": "electron .",
     "test": "node --test \"test/*.test.js\"",
-    "fetch:scrcpy": "node scripts/fetch-scrcpy.js",
+    "fetch:scrcpy": "node scripts/fetch-scrcpy.js && node scripts/patch-scrcpy-icon.js",
     "pack": "electron-builder --win --x64 --dir",
     "dist": "electron-builder --win --x64"
   },
@@ -21,6 +21,7 @@
     "adm-zip": "^0.5.16"
   },
   "devDependencies": {
+    "@fontsource-variable/golos-text": "^5.3.1",
     "electron": "45.8.2",
     "electron-builder": "26.18.0"
   },

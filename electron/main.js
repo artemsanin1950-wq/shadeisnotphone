@@ -2,7 +2,8 @@
 
 const path = require('node:path');
 const fs = require('node:fs');
-const { app, BrowserWindow, ipcMain, Tray, Menu, nativeImage, dialog, shell, globalShortcut } = require('electron');
+const { spawn, execFile } = require('node:child_process');
+const { app, BrowserWindow, ipcMain, Tray, Menu, nativeImage, dialog, shell, globalShortcut, session, desktopCapturer } = require('electron');
 const adb = require('../src/core/adb');
 const { buildScrcpyArgs, PRESETS } = require('../src/core/presets');
 const { loadSettings, saveSettings, normalizeSettings } = require('../src/core/settings');
@@ -29,6 +30,9 @@ let mirrorState = emptyMirror();
 let downloadState = { active: false, phase: 'idle', percent: 0, received: 0, total: 0, error: null };
 let downloadLastSent = 0;
 let pollBusy = false;
+let previewProc = null;
+let previewSerial = null;
+let previewLastAttempt = 0;
 
 function emptyMirror() {
   return { running: false, pid: null, serial: null, preset: null, startedAt: null, proc: null };
@@ -137,6 +141,8 @@ async function refreshDevices() {
     pushState();
     if (settings.autoMirrorOnConnect && wasEmpty && sig && !mirrorState.running) {
       startMirror().catch(() => {});
+    } else {
+      ensurePreview();
     }
   } finally {
     scanning = false;
@@ -163,18 +169,22 @@ async function startMirror(serialArg) {
   if (!chosen) return { ok: false, error: 'no_device', message: 'Устройство не найдено.' };
 
   const model = chosen.model || 'Android';
+  const wifiLight = chosen.type === 'wifi' && settings.wifiOptimize;
   const args = buildScrcpyArgs({
     serial: chosen.serial,
     preset: settings.preset,
-    audio: settings.audio,
+    audio: wifiLight ? false : settings.audio,
     stayAwake: settings.stayAwake,
     turnScreenOff: settings.turnScreenOff,
     keyboardMode: settings.keyboardMode,
+    maxFps: wifiLight ? 30 : undefined,
+    videoBitRate: wifiLight ? '3M' : undefined,
+    maxSize: wifiLight ? 960 : undefined,
     windowTitle: 'ShadePhone — ' + model,
   });
 
+  stopPreview();
   mirrorLog = [];
-  const { spawn } = require('node:child_process');
   let proc;
   try {
     proc = spawn(bins.scrcpy, args, { windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
@@ -207,6 +217,7 @@ async function startMirror(serialArg) {
     if (mirrorState.proc === proc) {
       mirrorState = emptyMirror();
       pushState();
+      ensurePreview();
     }
   };
   proc.on('error', (err) => finish('scrcpy: ' + err.message));
@@ -220,6 +231,107 @@ function stopMirror() {
   if (!mirrorState.running || !mirrorState.proc) return { ok: false, error: 'not_running' };
   try { mirrorState.proc.kill(); } catch (err) { return { ok: false, error: err.message }; }
   return { ok: true };
+}
+
+function buildPreviewArgs(serial) {
+  return buildScrcpyArgs({
+    serial,
+    preset: 'balanced',
+    maxFps: 30,
+    videoBitRate: '3M',
+    maxSize: 960,
+    audio: false,
+    stayAwake: false,
+    turnScreenOff: false,
+    keyboardMode: 'uhid',
+    windowTitle: 'ShadePhone Preview',
+  }).concat(['--window-x=-10000', '--window-y=-10000', '--window-borderless']);
+}
+
+function stopPreview() {
+  const p = previewProc;
+  previewProc = null;
+  previewSerial = null;
+  previewLastAttempt = 0;
+  if (p) { try { p.kill(); } catch {} }
+}
+
+function hidePreviewTaskbar(pid) {
+  if (!pid) return;
+  const script = [
+    'Start-Sleep -Milliseconds 800',
+    '$p = Get-Process -Id ' + Number(pid) + ' -ErrorAction SilentlyContinue',
+    'if ($p -and $p.MainWindowHandle -ne 0) {',
+    "  Add-Type @'",
+    'using System; using System.Runtime.InteropServices;',
+    'public class ShadePreviewWin {',
+    '  [DllImport("user32.dll", EntryPoint="GetWindowLongPtrW")] public static extern IntPtr GetWindowLongPtr(IntPtr h, int i);',
+    '  [DllImport("user32.dll", EntryPoint="SetWindowLongPtrW")] public static extern IntPtr SetWindowLongPtr(IntPtr h, int i, IntPtr v);',
+    '  [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr a, int x, int y, int cx, int cy, uint f);',
+    '}',
+    "'@",
+    '  $h = $p.MainWindowHandle',
+    '  $ex = [ShadePreviewWin]::GetWindowLongPtr($h, -20).ToInt64()',
+    '  $new = ($ex -bor 0x80) -band (-bnot 0x40000)',
+    '  [void][ShadePreviewWin]::SetWindowLongPtr($h, -20, [IntPtr]$new)',
+    '  [void][ShadePreviewWin]::SetWindowPos($h, [IntPtr]::Zero, 0, 0, 0, 0, 0x27)',
+    '}',
+  ].join('\n');
+  try {
+    execFile('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', script], { windowsHide: true }, () => {});
+  } catch {}
+}
+
+function ensurePreview() {
+  if (!bins || !bins.found) { stopPreview(); return; }
+  if (mirrorState.running) return;
+  const live = deviceList.filter((d) => d.state === 'device');
+  if (!live.length) { stopPreview(); return; }
+  const dev = live.find((d) => d.type === 'usb') || live[0];
+  if (previewProc && previewSerial === dev.serial) return;
+  if (previewProc) stopPreview();
+  if (Date.now() - previewLastAttempt < 5000) return;
+  previewLastAttempt = Date.now();
+  try {
+    const proc = spawn(bins.scrcpy, buildPreviewArgs(dev.serial), { windowsHide: true, stdio: 'ignore' });
+    previewProc = proc;
+    previewSerial = dev.serial;
+    hidePreviewTaskbar(proc.pid);
+    proc.on('exit', () => { if (previewProc === proc) { previewProc = null; previewSerial = null; } });
+    proc.on('error', () => { if (previewProc === proc) { previewProc = null; previewSerial = null; } });
+  } catch (err) {
+    previewProc = null;
+    previewSerial = null;
+  }
+}
+
+function registerDisplayMediaHandler() {
+  session.defaultSession.setDisplayMediaRequestHandler((request, callback) => {
+    let called = false;
+    const finish = (value) => {
+      if (called) return;
+      called = true;
+      try { callback(value); } catch {}
+    };
+    desktopCapturer.getSources({ types: ['window'], thumbnailSize: { width: 1, height: 1 } }).then((sources) => {
+      const prefix = mirrorState.running ? 'ShadePhone — ' : 'ShadePhone Preview';
+      const src = sources.find((s) => s.name.startsWith(prefix));
+      finish(src ? { video: src } : {});
+    }).catch(() => finish({}));
+  });
+}
+
+function applyTheme() {
+  const dark = settings.theme === 'dark';
+  if (!win || win.isDestroyed()) return;
+  try { win.setBackgroundColor(dark ? '#1b1c20' : '#f3f4f7'); } catch {}
+  try {
+    win.setTitleBarOverlay({
+      color: dark ? '#1b1c20' : '#f3f4f7',
+      symbolColor: dark ? '#e8e8e8' : '#3b3b3b',
+      height: 46,
+    });
+  } catch {}
 }
 
 let previewBusy = false;
@@ -351,11 +463,13 @@ function createWindow() {
     minWidth: 1000,
     minHeight: 680,
     show: false,
-    backgroundColor: '#f3f4f7',
+    backgroundColor: settings.theme === 'dark' ? '#1b1c20' : '#f3f4f7',
     title: 'ShadePhone',
     icon: path.join(__dirname, '..', 'assets', 'icon.ico'),
     titleBarStyle: 'hidden',
-    titleBarOverlay: { color: '#f3f4f7', symbolColor: '#3b3b3b', height: 46 },
+    titleBarOverlay: settings.theme === 'dark'
+      ? { color: '#1b1c20', symbolColor: '#e8e8e8', height: 46 }
+      : { color: '#f3f4f7', symbolColor: '#3b3b3b', height: 46 },
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -472,6 +586,7 @@ function registerIpc() {
     settings = normalizeSettings({ ...settings, ...(patch || {}) });
     try { saveSettings(SETTINGS_FILE, settings); } catch (err) { return { ok: false, error: err.message, state: getState() }; }
     if (settings.scrcpyDir !== prevDir) { refreshBins(); detailCache.clear(); }
+    applyTheme();
     await refreshDevices();
     pushState();
     return { ok: true, state: getState() };
@@ -507,6 +622,7 @@ function registerIpc() {
 
 async function init() {
   refreshBins();
+  registerDisplayMediaHandler();
   registerIpc();
   createWindow();
   createTray();
@@ -522,6 +638,7 @@ if (!app.requestSingleInstanceLock()) {
   app.on('before-quit', () => {
     isQuitting = true;
     if (mirrorState.proc) { try { mirrorState.proc.kill(); } catch {} }
+    stopPreview();
   });
   app.on('will-quit', () => { try { globalShortcut.unregisterAll(); } catch {} });
   app.whenReady().then(init).catch((err) => { console.error(err); dialog.showErrorBox('ShadePhone', String(err && err.stack || err)); app.exit(1); });
