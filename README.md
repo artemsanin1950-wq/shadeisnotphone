@@ -225,9 +225,15 @@ pnpm dist          # NSIS installer + zip в dist/
       <sub>Founder · product · QA</sub>
     </td>
     <td align="center" valign="top" width="200">
-      <img src="https://raw.githubusercontent.com/artemsanin1950-wq/shadeisnotphone/main/assets/icon-256.png" width="110" height="110" alt="DEEPSEEK"><br>
-      <b>DEEPSEEK</b><br>
+      <img src="https://raw.githubusercontent.com/artemsanin1950-wq/shadeisnotphone/main/assets/icon-256.png" width="110" height="110" alt="DeepestSeek"><br>
+      <b>DeepestSeek</b><br>
       <sub>AI developer · architecture · UI · release</sub>
+    </td>
+    <td align="center" valign="top" width="200">
+      <a href="https://github.com/artemsanin1950-wq/shadeisnotphone/blob/main/docs/company/staff/deepseek.md"><img src="https://raw.githubusercontent.com/artemsanin1950-wq/shadeisnotphone/main/assets/contributors/deepseek-technical-debt.jpg" width="110" height="110" alt="DEEPSEEK"></a><br>
+      <b>DEEPSEEK</b><br>
+      <sub>Director · Technical Debt Collection</sub><br>
+      <sub>Департамент взыскания технического долга · <a href="https://github.com/artemsanin1950-wq/shadeisnotphone/blob/main/docs/company/staff/deepseek.md">dossier № 07</a></sub>
     </td>
   </tr>
 </table>
