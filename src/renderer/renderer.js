@@ -494,6 +494,21 @@ function bindEvents() {
     else toast(res.error || 'Не удалось сохранить режим ввода', 'error');
   }));
 
+
+  $('btnSendText').addEventListener('click', guard(async function () {
+    const el = $('textToPhone');
+    const text = el.value;
+    if (!text.trim()) { toast('Введи текст для отправки', 'error'); return; }
+    if (!state || !state.mirror || !state.mirror.running) { toast('Сначала запусти зеркало и открой поле ввода на телефоне', 'error'); return; }
+    $('btnSendText').disabled = true;
+    $('textSendResult').textContent = 'Отправляю…';
+    try {
+      const res = await api.sendText(text);
+      if (res && res.ok) { $('textSendResult').textContent = 'Отправлено'; toast('Текст отправлен на телефон', 'ok'); }
+      else { $('textSendResult').textContent = (res && res.message) || 'Ошибка'; toast((res && res.message) || 'Не удалось отправить текст', 'error'); }
+    } finally { $('btnSendText').disabled = false; }
+  }));
+
   $('btnKeyboardSettings').addEventListener('click', guard(async function () {
     const res = await api.openKeyboardSettings(selectedSerial);
     if (res && res.ok) toast('На телефоне открыты настройки физической клавиатуры', 'ok');
@@ -502,8 +517,12 @@ function bindEvents() {
 
   $('btnSwitchLayout').addEventListener('click', guard(async function () {
     const res = await api.switchKeyboardLayout(selectedSerial);
-    if (res && res.ok) toast('Раскладка клавиатуры на телефоне переключена', 'ok');
-    else toast((res && (res.message || res.error)) || 'Не удалось переключить раскладку', 'error');
+    if (res && res.ok) {
+      let name = res.layout || '';
+      if (name === 'russian') name = 'русская';
+      else if (name.startsWith('english')) name = 'English (US)';
+      toast('Раскладка клавиатуры: ' + (name || 'переключена'), 'ok');
+    } else toast((res && (res.message || res.error)) || 'Не удалось переключить раскладку', 'error');
   }));
 
   document.addEventListener('change', guard(async function (e) {

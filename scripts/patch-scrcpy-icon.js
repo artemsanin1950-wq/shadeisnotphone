@@ -36,3 +36,12 @@ const rcedit = findRcedit(path.join(repo, 'node_modules'));
 if (!rcedit) { console.error('patch-scrcpy-icon: rcedit.exe not found in node_modules (install dev dependencies first)'); process.exit(1); }
 execFileSync(rcedit, [scrcpyExe, '--set-icon', icon], { stdio: 'inherit' });
 console.log('patched scrcpy.exe icon:', path.relative(repo, scrcpyExe));
+
+// scrcpy calls SDL_SetWindowIcon() at runtime with scrcpy.png from its own folder,
+// so the exe resource alone is not enough for the title bar / taskbar icon.
+const runtimeIconDst = path.join(repo, 'vendor', 'scrcpy', 'scrcpy.png');
+const iconPng = path.join(repo, 'assets', 'icon-256.png');
+if (fs.existsSync(iconPng)) {
+  fs.copyFileSync(iconPng, runtimeIconDst);
+  console.log('replaced runtime icon:', path.relative(repo, runtimeIconDst));
+}

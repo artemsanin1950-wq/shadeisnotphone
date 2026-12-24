@@ -184,7 +184,7 @@
 
         <div class="card keyboard-card">
           <h3>Ввод с клавиатуры</h3>
-          <p class="muted small">UHID — режим для русского языка, эмодзи и автозамены: телефон видит клавиатуру ПК как физическую. Раскладка при этом берётся с телефона, а не из Windows — переключай её кнопкой ниже.</p>
+          <p class="muted small">UHID — телефон видит клавиатуру ПК как физическую. Раскладка берётся с телефона. Переключай кнопкой ниже, Ctrl+Space в зеркале или привычной Alt+Shift в Windows — при активном окне зеркала ShadePhone синхронизирует раскладку Windows и телефона (RU/EN).</p>
           <div class="kb-row">
             <select id="keyboardMode" class="select">
               <option value="uhid">UHID — все символы, включая русский</option>
@@ -194,6 +194,13 @@
             <button id="btnKeyboardSettings" class="btn subtle small">Настройки клавиатуры на телефоне</button>
           </div>
           <p class="muted small">Если раскладки «Русская» ещё нет: открой «Настройки клавиатуры», добавь её и выбери. Кнопка «Переключить раскладку» отправляет Ctrl+Space на телефон. В зеркале окно настроек открывается по <kbd>Alt</kbd>+<kbd>K</kbd>.</p>
+        </div>
+
+        <div class="card keyboard-card">
+          <h3>Любой текст на телефон</h3>
+          <p class="muted small">Для китайского, японского, эмодзи и любых других языков. Запусти зеркало и открой поле ввода на телефоне, вставь текст сюда и нажми «Отправить» — ShadePhone положит его в буфер и вставит через Ctrl+V.</p>
+          <textarea id="textToPhone" class="text-input" rows="2" placeholder="Например: 你好，世界! Привет 😀"></textarea>
+          <div class="btn-row"><button id="btnSendText" class="btn accent small">Отправить на телефон</button><span id="textSendResult" class="muted small"></span></div>
         </div>
 
         <p class="hint-line">Если зеркало уже запущено — останови его и запусти снова, чтобы применить настройки. «Турбо» расходует больше батареи и трафика.</p>
@@ -279,6 +286,7 @@
               <li>Перезапусти зеркало. Теперь кириллица и эмодзи печатаются без предупреждений.</li>
             </ol>
             <p class="muted small">Режим SDK умеет только ASCII — это ограничение Android, а не ShadePhone.</p>
+            <p class="muted small">Китайский, японский, эмодзи: блок «Любой текст на телефон» на вкладке «Качество».</p>
           </div>
           <div class="card help-card">
             <h3>Если задержка всё ещё есть</h3>

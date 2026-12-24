@@ -19,6 +19,7 @@ contextBridge.exposeInMainWorld('shadephone', {
   getPreview: (serial) => ipcRenderer.invoke('phone:preview', serial),
   openKeyboardSettings: (serial) => ipcRenderer.invoke('phone:keyboardSettings', serial),
   switchKeyboardLayout: (serial) => ipcRenderer.invoke('phone:switchKeyboardLayout', serial),
+  sendText: (text) => ipcRenderer.invoke('text:send', text),
   onState: (cb) => ipcRenderer.on('state', (_e, state) => cb(state)),
   onLog: (cb) => ipcRenderer.on('mirror:log', (_e, line) => cb(line)),
   onDownload: (cb) => ipcRenderer.on('download:state', (_e, st) => cb(st)),
