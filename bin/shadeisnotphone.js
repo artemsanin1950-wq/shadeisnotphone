@@ -11,31 +11,31 @@ const { downloadScrcpy, SCRCPY_VERSION } = require('../src/core/download');
 const pkg = require('../package.json');
 
 const HELP = [
-  'ShadePhone CLI ' + pkg.version + ' — Android на ПК через scrcpy ' + SCRCPY_VERSION,
+  'shadeisnotphone CLI ' + pkg.version + ' — Android на ПК через scrcpy ' + SCRCPY_VERSION,
   '',
   'Устройства и связь:',
-  '  shadephone devices                         показать подключения (USB / Wi‑Fi)',
-  '  shadephone wifi connect                    поднять Wi‑Fi: mDNS или adb tcpip 5555',
-  '  shadephone wifi pair <ip:port> <code>      сопрячь по коду из «Отладки по Wi‑Fi»',
-  '  shadephone wifi disconnect                 отключить Wi‑Fi подключения',
+  '  shadeisnotphone devices                         показать подключения (USB / Wi‑Fi)',
+  '  shadeisnotphone wifi connect                    поднять Wi‑Fi: mDNS или adb tcpip 5555',
+  '  shadeisnotphone wifi pair <ip:port> <code>      сопрячь по коду из «Отладки по Wi‑Fi»',
+  '  shadeisnotphone wifi disconnect                 отключить Wi‑Fi подключения',
   '',
   'Экран и управление:',
-  '  shadephone mirror [опции]                  запустить зеркало scrcpy',
+  '  shadeisnotphone mirror [опции]                  запустить зеркало scrcpy',
   '      --preset turbo|balanced|quality  --serial ID  --fps N  --bitrate 12M',
   '      --max-size 1280  --no-audio  --turn-screen-off  --window-title "..."',
   '      --keyboard uhid|sdk                режим ввода (uhid — кириллица, sdk — только ASCII)',
-  '  shadephone screenshot [file.png]           снимок экрана телефона',
-  '  shadephone open <url>                      открыть ссылку в телефоне',
-  '  shadephone app <package>                   запустить приложение на телефоне',
-  '  shadephone install <path.apk>              установить APK',
-  '  shadephone tap <x> <y>                     тап по экрану телефона',
-  '  shadephone swipe <x1> <y1> <x2> <y2> [ms]  свайп',
+  '  shadeisnotphone screenshot [file.png]           снимок экрана телефона',
+  '  shadeisnotphone open <url>                      открыть ссылку в телефоне',
+  '  shadeisnotphone app <package>                   запустить приложение на телефоне',
+  '  shadeisnotphone install <path.apk>              установить APK',
+  '  shadeisnotphone tap <x> <y>                     тап по экрану телефона',
+  '  shadeisnotphone swipe <x1> <y1> <x2> <y2> [ms]  свайп',
   '',
   'Служебное:',
-  '  shadephone doctor                          проверить adb/scrcpy и устройства',
-  '  shadephone setup [--dest <dir>]            скачать scrcpy ' + SCRCPY_VERSION + ' в папку ShadePhone',
+  '  shadeisnotphone doctor                          проверить adb/scrcpy и устройства',
+  '  shadeisnotphone setup [--dest <dir>]            скачать scrcpy ' + SCRCPY_VERSION + ' в папку shadeisnotphone',
   '',
-  'Переменные окружения: SCRCPY_DIR, SHADEPHONE_HOME, SHADEPHONE_MIRROR',
+  'Переменные окружения: SCRCPY_DIR, SHADEISNOTPHONE_HOME, SHADEISNOTPHONE_MIRROR',
 ].join('\n');
 
 function out(msg) { process.stdout.write(String(msg) + '\n'); }
@@ -64,7 +64,7 @@ function parseArgv(argv) {
 function requireBins() {
   const b = findBinaries();
   if (!b.found) {
-    fail('scrcpy/adb не найдены. Запусти: node bin/shadephone.js setup  (или задай SCRCPY_DIR).');
+    fail('scrcpy/adb не найдены. Запусти: node bin/shadeisnotphone.js setup  (или задай SCRCPY_DIR).');
     process.exit(1);
   }
   return b;
@@ -75,19 +75,19 @@ async function pickSerial(adbPath, flags) {
   const live = devices.filter((d) => d.state === 'device');
   if (flags.serial) {
     const hit = devices.find((d) => d.serial === flags.serial);
-    if (!hit) throw new Error('Устройство не найдено: ' + flags.serial + '. Смотри: shadephone devices');
+    if (!hit) throw new Error('Устройство не найдено: ' + flags.serial + '. Смотри: shadeisnotphone devices');
     if (hit.state !== 'device') throw new Error('Устройство ' + hit.serial + ' в состоянии ' + hit.state + '.');
     return hit.serial;
   }
   if (!live.length) {
     const unauthorized = devices.find((d) => d.state === 'unauthorized');
     if (unauthorized) throw new Error('Телефон ' + unauthorized.serial + ' не авторизован — подтверди отладку по USB на телефоне.');
-    throw new Error('Нет подключённых устройств. Воткни USB‑кабель или выполни: shadephone wifi connect');
+    throw new Error('Нет подключённых устройств. Воткни USB‑кабель или выполни: shadeisnotphone wifi connect');
   }
   if (live.length === 1) return live[0].serial;
   const wired = live.filter((d) => d.type === 'usb');
   if (wired.length === 1) return wired[0].serial;
-  throw new Error('Несколько устройств: укажи --serial <id>. Список: shadephone devices');
+  throw new Error('Несколько устройств: укажи --serial <id>. Список: shadeisnotphone devices');
 }
 
 async function cmdDevices(bins) {
@@ -100,7 +100,7 @@ async function cmdDevices(bins) {
 }
 
 async function cmdDoctor(bins) {
-  if (!bins.found) out('scrcpy: НЕ НАЙДЕН. Запусти: shadephone setup');
+  if (!bins.found) out('scrcpy: НЕ НАЙДЕН. Запусти: shadeisnotphone setup');
   else out('scrcpy: ' + bins.scrcpy + '\nadb:    ' + bins.adb);
   if (bins.found) {
     const v = await adb.runAdb(bins.scrcpy, ['--version'], { timeout: 8000 }).catch(() => null);
@@ -156,7 +156,7 @@ async function main() {
       keyboardMode: flags.keyboard || 'uhid',
       stayAwake: !flags['no-stay-awake'],
       turnScreenOff: Boolean(flags['turn-screen-off']),
-      windowTitle: flags['window-title'] || 'ShadePhone',
+      windowTitle: flags['window-title'] || 'shadeisnotphone',
     });
     out('scrcpy ' + args.join(' '));
     const child = spawn(bins.scrcpy, args, { stdio: 'inherit', windowsHide: false });
@@ -174,7 +174,7 @@ async function main() {
     }
     if (sub === 'pair') {
       const address = positional[2], code = positional[3];
-      if (!address || !code) return fail('Использование: shadephone wifi pair <ip:port> <code>');
+      if (!address || !code) return fail('Использование: shadeisnotphone wifi pair <ip:port> <code>');
       const r = await adb.pairDevice(bins.adb, address, code);
       out(r.message);
       if (!r.ok) { process.exitCode = 1; return; }
@@ -183,13 +183,13 @@ async function main() {
       return;
     }
     if (sub === 'disconnect') { const r = await adb.disconnectWifi(bins.adb); out(r.message); return; }
-    return fail('Неизвестная подкоманда wifi. Смотри: shadephone help');
+    return fail('Неизвестная подкоманда wifi. Смотри: shadeisnotphone help');
   }
 
   if (cmd === 'screenshot') {
     const serial = await pickSerial(bins.adb, flags);
     const buf = await adb.getScreenshotBuffer(bins.adb, serial);
-    const file = positional[1] ? path.resolve(positional[1]) : path.join(process.cwd(), 'shadephone-' + new Date().toISOString().replace(/[:.]/g, '-') + '.png');
+    const file = positional[1] ? path.resolve(positional[1]) : path.join(process.cwd(), 'shadeisnotphone-' + new Date().toISOString().replace(/[:.]/g, '-') + '.png');
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, buf);
     out(file + '  (' + buf.length + ' байт)');
@@ -197,21 +197,21 @@ async function main() {
   }
 
   if (cmd === 'open') {
-    if (!positional[1]) return fail('Использование: shadephone open <url>');
+    if (!positional[1]) return fail('Использование: shadeisnotphone open <url>');
     const serial = await pickSerial(bins.adb, flags);
     const r = await adb.openUrl(bins.adb, serial, positional[1]);
     out(r.message); outputOk(r.ok); return;
   }
 
   if (cmd === 'app') {
-    if (!positional[1]) return fail('Использование: shadephone app <package>');
+    if (!positional[1]) return fail('Использование: shadeisnotphone app <package>');
     const serial = await pickSerial(bins.adb, flags);
     const r = await adb.launchApp(bins.adb, serial, positional[1]);
     out(r.message); outputOk(r.ok); return;
   }
 
   if (cmd === 'install') {
-    if (!positional[1]) return fail('Использование: shadephone install <path.apk>');
+    if (!positional[1]) return fail('Использование: shadeisnotphone install <path.apk>');
     const serial = await pickSerial(bins.adb, flags);
     const r = await adb.installApk(bins.adb, serial, path.resolve(positional[1]));
     out(r.message); outputOk(r.ok); return;
@@ -219,7 +219,7 @@ async function main() {
 
   if (cmd === 'tap') {
     const x = Number(positional[1]), y = Number(positional[2]);
-    if (!Number.isFinite(x) || !Number.isFinite(y)) return fail('Использование: shadephone tap <x> <y>');
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return fail('Использование: shadeisnotphone tap <x> <y>');
     const serial = await pickSerial(bins.adb, flags);
     const r = await adb.runAdb(bins.adb, ['-s', serial, 'shell', 'input', 'tap', String(x), String(y)]);
     outputOk(r.ok); return;
@@ -227,14 +227,14 @@ async function main() {
 
   if (cmd === 'swipe') {
     const nums = positional.slice(1, 5).map(Number);
-    if (nums.length < 4 || nums.some((n) => !Number.isFinite(n))) return fail('Использование: shadephone swipe <x1> <y1> <x2> <y2> [ms]');
+    if (nums.length < 4 || nums.some((n) => !Number.isFinite(n))) return fail('Использование: shadeisnotphone swipe <x1> <y1> <x2> <y2> [ms]');
     const duration = positional[5] && Number.isFinite(Number(positional[5])) ? Number(positional[5]) : 300;
     const serial = await pickSerial(bins.adb, flags);
     const r = await adb.runAdb(bins.adb, ['-s', serial, 'shell', 'input', 'swipe', ...nums.map(String), String(duration)]);
     outputOk(r.ok); return;
   }
 
-  fail('Неизвестная команда: ' + cmd + '. Смотри: shadephone help');
+  fail('Неизвестная команда: ' + cmd + '. Смотри: shadeisnotphone help');
 }
 
 function outputOk(ok) { if (!ok) process.exitCode = 1; }

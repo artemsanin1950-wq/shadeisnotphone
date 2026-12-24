@@ -16,7 +16,7 @@ test('normalizeSettings fixes bad values', () => {
 });
 
 test('save and load round-trip', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'shadephone-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'shadeisnotphone-'));
   const file = path.join(dir, 'settings.json');
   saveSettings(file, { preset: 'turbo', turnScreenOff: true, autoMirrorOnConnect: true });
   const s = loadSettings(file);
@@ -28,7 +28,7 @@ test('save and load round-trip', () => {
 });
 
 test('missing / broken file returns defaults', () => {
-  const s = loadSettings(path.join(os.tmpdir(), 'does-not-exist-shadephone.json'));
+  const s = loadSettings(path.join(os.tmpdir(), 'does-not-exist-shadeisnotphone.json'));
   assert.deepEqual(s, normalizeSettings({}));
 });
 test('theme and Wi-Fi optimize settings have safe defaults', () => {

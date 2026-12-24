@@ -1,6 +1,6 @@
 'use strict';
 
-// Replaces the icon resource of the bundled scrcpy.exe with the ShadePhone icon,
+// Replaces the icon resource of the bundled scrcpy.exe with the shadeisnotphone icon,
 // so the mirror window and the taskbar show the app portrait icon.
 const fs = require('node:fs');
 const path = require('node:path');

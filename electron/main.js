@@ -10,12 +10,24 @@ const { loadSettings, saveSettings, normalizeSettings } = require('../src/core/s
 const { findBinaries, appDataDir, looksLikeScrcpyDir } = require('../src/core/binaries');
 const { downloadScrcpy, SCRCPY_VERSION } = require('../src/core/download');
 
-app.setName('ShadePhone');
+app.setName('shadeisnotphone');
 const DATA_DIR = appDataDir();
+// Preserve settings and the downloaded scrcpy folder from the old ShadePhone name.
+try {
+  const legacyDir = path.join(app.getPath('appData'), 'ShadePhone');
+  if (!process.env.SHADEISNOTPHONE_HOME && !process.env.SHADEPHONE_HOME && fs.existsSync(legacyDir)) {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+    for (const name of ['settings.json', 'scrcpy']) {
+      const src = path.join(legacyDir, name);
+      const dst = path.join(DATA_DIR, name);
+      if (fs.existsSync(src) && !fs.existsSync(dst)) fs.cpSync(src, dst, { recursive: true });
+    }
+  }
+} catch {}
 const SETTINGS_FILE = path.join(DATA_DIR, 'settings.json');
 fs.mkdirSync(DATA_DIR, { recursive: true });
 app.setPath('userData', DATA_DIR);
-if (process.platform === 'win32') app.setAppUserModelId('com.shadeisnotreal.shadephone');
+if (process.platform === 'win32') app.setAppUserModelId('com.shadeisnotreal.shadeisnotphone');
 
 let settings = loadSettings(SETTINGS_FILE);
 let win = null;
@@ -270,7 +282,7 @@ async function startMirror(serialArg) {
     maxFps: wifiLight ? 30 : undefined,
     videoBitRate: wifiLight ? '3M' : undefined,
     maxSize: wifiLight ? 960 : undefined,
-    windowTitle: 'ShadePhone — ' + model,
+    windowTitle: 'shadeisnotphone — ' + model,
   });
 
   stopPreview();
@@ -335,7 +347,7 @@ function buildPreviewArgs(serial) {
     stayAwake: false,
     turnScreenOff: false,
     keyboardMode: 'uhid',
-    windowTitle: 'ShadePhone Preview',
+    windowTitle: 'shadeisnotphone Preview',
   }).concat(['--window-x=-10000', '--window-y=-10000', '--window-borderless']);
 }
 
@@ -405,7 +417,7 @@ function registerDisplayMediaHandler() {
       try { callback(value); } catch {}
     };
     desktopCapturer.getSources({ types: ['window'], thumbnailSize: { width: 1, height: 1 } }).then((sources) => {
-      const prefix = mirrorState.running ? 'ShadePhone — ' : 'ShadePhone Preview';
+      const prefix = mirrorState.running ? 'shadeisnotphone — ' : 'shadeisnotphone Preview';
       const src = sources.find((s) => s.name.startsWith(prefix));
       finish(src ? { video: src } : {});
     }).catch(() => finish({}));
@@ -556,7 +568,7 @@ function showWindow() {
 function updateTrayMenu() {
   if (!tray) return;
   const menu = Menu.buildFromTemplate([
-    { label: 'Открыть ShadePhone', click: showWindow },
+    { label: 'Открыть shadeisnotphone', click: showWindow },
     { type: 'separator' },
     {
       label: mirrorState.running ? 'Остановить зеркало' : 'Зеркалить экран',
@@ -570,7 +582,7 @@ function updateTrayMenu() {
     { label: 'Выход', click: () => { isQuitting = true; app.quit(); } },
   ]);
   tray.setContextMenu(menu);
-  tray.setToolTip('ShadePhone' + (mirrorState.running ? ' · зеркало запущено' : ' · телефон на ПК'));
+  tray.setToolTip('shadeisnotphone' + (mirrorState.running ? ' · зеркало запущено' : ' · телефон на ПК'));
 }
 
 function createTray() {
@@ -591,7 +603,7 @@ function createWindow() {
     minHeight: 680,
     show: false,
     backgroundColor: settings.theme === 'dark' ? '#1b1c20' : '#f3f4f7',
-    title: 'ShadePhone',
+    title: 'shadeisnotphone',
     icon: path.join(__dirname, '..', 'assets', 'icon.ico'),
     titleBarStyle: 'hidden',
     titleBarOverlay: settings.theme === 'dark'
@@ -611,7 +623,7 @@ function createWindow() {
 
   win.once('ready-to-show', () => {
     win.show();
-    if (process.env.SHADEPHONE_CAPTURE) captureForDocs().catch((err) => { console.error(err); app.exit(1); });
+    if (process.env.SHADEISNOTPHONE_CAPTURE) captureForDocs().catch((err) => { console.error(err); app.exit(1); });
   });
   win.on('close', (e) => {
     if (!isQuitting) {
@@ -636,17 +648,17 @@ function createWindow() {
 async function captureForDocs() {
   await refreshDevices();
   await new Promise((r) => setTimeout(r, 1500));
-  const page = process.env.SHADEPHONE_CAPTURE_PAGE;
+  const page = process.env.SHADEISNOTPHONE_CAPTURE_PAGE;
   if (page) {
     await win.webContents.executeJavaScript("document.querySelector('[data-page=\"" + page + "\"]').click()");
     await new Promise((r) => setTimeout(r, 800));
   }
-  if (process.env.SHADEPHONE_CAPTURE_SCROLL) {
-    await win.webContents.executeJavaScript('window.scrollTo(0, ' + Number(process.env.SHADEPHONE_CAPTURE_SCROLL) + ')');
+  if (process.env.SHADEISNOTPHONE_CAPTURE_SCROLL) {
+    await win.webContents.executeJavaScript('window.scrollTo(0, ' + Number(process.env.SHADEISNOTPHONE_CAPTURE_SCROLL) + ')');
     await new Promise((r) => setTimeout(r, 300));
   }
   const img = await win.webContents.capturePage();
-  const out = process.env.SHADEPHONE_CAPTURE;
+  const out = process.env.SHADEISNOTPHONE_CAPTURE;
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, img.toPNG());
   app.exit(0);
@@ -771,5 +783,5 @@ if (!app.requestSingleInstanceLock()) {
     stopPreview();
   });
   app.on('will-quit', () => { try { globalShortcut.unregisterAll(); } catch {} });
-  app.whenReady().then(init).catch((err) => { console.error(err); dialog.showErrorBox('ShadePhone', String(err && err.stack || err)); app.exit(1); });
+  app.whenReady().then(init).catch((err) => { console.error(err); dialog.showErrorBox('shadeisnotphone', String(err && err.stack || err)); app.exit(1); });
 }

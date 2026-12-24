@@ -1,4 +1,4 @@
-"""Generate ShadePhone icons from the DeepestSeek portrait reference."""
+"""Generate shadeisnotphone icons from the DeepestSeek portrait reference."""
 from pathlib import Path
 from PIL import Image, ImageDraw
 

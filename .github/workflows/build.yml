@@ -42,7 +42,7 @@ jobs:
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: ShadePhone-win-x64
+          name: shadeisnotphone-win-x64
           path: |
             dist/*.exe
             dist/*.zip

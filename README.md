@@ -1,10 +1,12 @@
-# ShadePhone
+# shadeisnotphone
 
 **Android-экран на Windows без задержек Phone Link.**
 
-ShadePhone — маленькое приложение (Electron + scrcpy + adb), которое превращает подключение телефона к ПК в один клик: живое зеркало экрана, нормальное управление мышью и клавиатурой, Wi‑Fi без кабеля, пресеты качества, трей и горячие клавиши. Плюс CLI и плагин для DeepSeek Harness.
+Репозиторий: [github.com/artemsanin1950-wq/shadeisnotphone](https://github.com/artemsanin1950-wq/shadeisnotphone).
 
-![ShadePhone — главный экран](docs/screenshots/home.png)
+shadeisnotphone — маленькое приложение (Electron + scrcpy + adb), которое превращает подключение телефона к ПК в один клик: живое зеркало экрана, нормальное управление мышью и клавиатурой, Wi‑Fi без кабеля, пресеты качества, трей и горячие клавиши. Плюс CLI и плагин для DeepSeek Harness.
+
+![shadeisnotphone — главный экран](docs/screenshots/home.png)
 
 ## Возможности
 
@@ -42,11 +44,11 @@ ShadePhone — маленькое приложение (Electron + scrcpy + adb)
 
 ### Готовая сборка
 
-1. Скачай из раздела **Releases** файл `ShadePhone-0.1.0-win-x64.exe` (установщик) или `ShadePhone-0.1.0-win-x64.zip` (портативная папка).
-2. Установи / распакуй и запусти **ShadePhone**.
+1. Скачай из раздела **[Releases](https://github.com/artemsanin1950-wq/shadeisnotphone/releases)** файл `shadeisnotphone-0.1.0-win-x64.exe` (установщик) или `shadeisnotphone-0.1.0-win-x64.zip` (портативная папка).
+2. Установи / распакуй и запусти **shadeisnotphone**.
 3. На телефоне: **Настройки → О телефоне → 7 раз нажать «Номер сборки» → Назад → Для разработчиков → Отладка по USB**.
 4. Воткни USB‑кабель и подтверди на телефоне «Разрешить отладку по USB».
-5. В ShadePhone появится устройство → **Зеркалить экран**.
+5. В shadeisnotphone появится устройство → **Зеркалить экран**.
 
 > Сборка без платной подписи кода. Если Windows SmartScreen предупредит — «Подробнее» → «Всё равно запустить».
 
@@ -70,10 +72,10 @@ pnpm start
 
 | Комбинация | Действие |
 | --- | --- |
-| `Ctrl + Alt + P` | показать / скрыть окно ShadePhone |
+| `Ctrl + Alt + P` | показать / скрыть окно shadeisnotphone |
 | `Ctrl + Alt + M` | запустить / остановить зеркало |
 
-Кнопка закрытия окна сворачивает ShadePhone в трей. Выход — правый клик по иконке в трее → «Выход».
+Кнопка закрытия окна сворачивает shadeisnotphone в трей. Выход — правый клик по иконке в трее → «Выход».
 
 ### Горячие клавиши scrcpy (когда его окно в фокусе)
 
@@ -93,11 +95,11 @@ pnpm start
 
 ### Русская клавиатура и UHID
 
-В обычном режиме scrcpy (`sdk`) буквы идут через Android API и поддерживают только ASCII — поэтому при переключении на русскую раскладку появляются `WARN: Could not inject char u+0443`. В ShadePhone по умолчанию передаётся `--keyboard=uhid`: телефон видит клавиатуру ПК как физическую, и работают кириллица, эмодзи и автозамена.
+В обычном режиме scrcpy (`sdk`) буквы идут через Android API и поддерживают только ASCII — поэтому при переключении на русскую раскладку появляются `WARN: Could not inject char u+0443`. В shadeisnotphone по умолчанию передаётся `--keyboard=uhid`: телефон видит клавиатуру ПК как физическую, и работают кириллица, эмодзи и автозамена.
 
-Важно: в UHID раскладка берётся **с телефона**. Пока окно зеркала в фокусе, ShadePhone ловит смену языка Windows и сам переключает раскладку телефона — просто жми привычную **Alt+Shift** (работает и Win+Space). Также есть кнопка **«Переключить раскладку»** на вкладке «Качество» (шлёт Ctrl+Space через adb) и Ctrl+Space в зеркале.
+Важно: в UHID раскладка берётся **с телефона**. Пока окно зеркала в фокусе, shadeisnotphone ловит смену языка Windows и сам переключает раскладку телефона — просто жми привычную **Alt+Shift** (работает и Win+Space). Также есть кнопка **«Переключить раскладку»** на вкладке «Качество» (шлёт Ctrl+Space через adb) и Ctrl+Space в зеркале.
 
-Для языков без аппаратной раскладки (китайский, японский, эмодзи) на вкладке «Качество» есть блок **«Любой текст на телефон»**: вставляешь текст, жмёшь «Отправить» — ShadePhone кладёт его в буфер, синхронизирует с телефоном через Ctrl+V и вставляет (`KEYCODE_PASTE`).
+Для языков без аппаратной раскладки (китайский, японский, эмодзи) на вкладке «Качество» есть блок **«Любой текст на телефон»**: вставляешь текст, жмёшь «Отправить» — shadeisnotphone кладёт его в буфер, синхронизирует с телефоном через Ctrl+V и вставляет (`KEYCODE_PASTE`).
 
 Один раз настрой телефон:
 1. Вкладка «Качество» → «Ввод с клавиатуры» → режим **UHID** (уже выбран по умолчанию).
@@ -105,50 +107,50 @@ pnpm start
 3. Добавь раскладку **«Русская»**.
 4. Кнопкой **«Переключить раскладку»** выбери русскую. Проверено: «привет» печатается, `Could not inject char` в логе больше нет.
 
-В логе больше не будет `Could not inject char`. Вернуть старый режим можно в «Качестве» или флагом `shadephone mirror --keyboard sdk`, но он только для ASCII.
+В логе больше не будет `Could not inject char`. Вернуть старый режим можно в «Качестве» или флагом `shadeisnotphone mirror --keyboard sdk`, но он только для ASCII.
 
 ### Wi‑Fi без кабеля
 
-- **Быстро:** на телефоне включи «Отладка по беспроводной сети», затем в ShadePhone нажми **«Подключить по Wi‑Fi»**. Приложение сначала ищет телефон через mDNS, затем пробует классический `adb tcpip 5555` через USB.
+- **Быстро:** на телефоне включи «Отладка по беспроводной сети», затем в shadeisnotphone нажми **«Подключить по Wi‑Fi»**. Приложение сначала ищет телефон через mDNS, затем пробует классический `adb tcpip 5555` через USB.
 - **По коду:** «Отладка по беспроводной сети» → «Сопряжение устройства с кодом»; введи IP:порт и код в блоке «Сопряжение по коду».
 - Порт беспроводной отладки меняется после перезагрузки — приложение находит его заново через mDNS.
 
 ## CLI
 
-CLI живёт в `bin/shadephone.js` и использует тот же adb/scrcpy.
+CLI живёт в `bin/shadeisnotphone.js` и использует тот же adb/scrcpy.
 
 ```bash
 # поставить команду глобально (по желанию)
 pnpm link --global
 
-shadephone devices
-shadephone wifi connect
-shadephone wifi pair 192.168.0.102:37123 123456
-shadephone mirror --preset turbo
-shadephone mirror --keyboard sdk   # старый ASCII-режим (по умолчанию uhid)
-shadephone mirror --serial 192.168.0.102:40867 --max-fps 90 --bitrate 20M
-shadephone screenshot shot.png
-shadephone open https://example.com
-shadephone app com.android.settings
-shadephone install app.apk
-shadephone tap 540 1200
-shadephone swipe 540 1800 540 600 300
-shadephone doctor
-shadephone setup
+shadeisnotphone devices
+shadeisnotphone wifi connect
+shadeisnotphone wifi pair 192.168.0.102:37123 123456
+shadeisnotphone mirror --preset turbo
+shadeisnotphone mirror --keyboard sdk   # старый ASCII-режим (по умолчанию uhid)
+shadeisnotphone mirror --serial 192.168.0.102:40867 --max-fps 90 --bitrate 20M
+shadeisnotphone screenshot shot.png
+shadeisnotphone open https://example.com
+shadeisnotphone app com.android.settings
+shadeisnotphone install app.apk
+shadeisnotphone tap 540 1200
+shadeisnotphone swipe 540 1800 540 600 300
+shadeisnotphone doctor
+shadeisnotphone setup
 ```
 
-Без глобальной установки: `node bin/shadephone.js <команда>`.
+Без глобальной установки: `node bin/shadeisnotphone.js <команда>`.
 
-Переменные окружения: `SCRCPY_DIR` (папка с `adb.exe` и `scrcpy.exe`), `SHADEPHONE_HOME` (папка данных, по умолчанию `%APPDATA%\ShadePhone`), `SHADEPHONE_MIRROR` (URL‑префикс зеркала для скачивания scrcpy).
+Переменные окружения: `SCRCPY_DIR` (папка с `adb.exe` и `scrcpy.exe`), `SHADEISNOTPHONE_HOME` (папка данных, по умолчанию `%APPDATA%\shadeisnotphone`), `SHADEISNOTPHONE_MIRROR` (URL‑префикс зеркала для скачивания scrcpy).
 
 ## Плагин для DeepSeek Harness
 
-В папке `dsh-plugin/` лежит локальный бандл `\@shadephone/dsh-plugin`. Он добавляет в DSH пять инструментов:
+В папке `dsh-plugin/` лежит локальный бандл `\@shadeisnotphone/dsh-plugin`. Он добавляет в DSH пять инструментов:
 
 | Инструмент | Что делает |
 | --- | --- |
 | `phone_status` | устройства, serial, транспорт, Android, заряд, найденные adb/scrcpy |
-| `phone_screenshot` | PNG‑скриншот телефона в `%TEMP%\shadephone`, возвращает путь |
+| `phone_screenshot` | PNG‑скриншот телефона в `%TEMP%\shadeisnotphone`, возвращает путь |
 | `phone_tap` | тап по координатам (пиксели телефона) |
 | `phone_swipe` | свайп с длительностью |
 | `phone_open` | URL в браузере телефона или запуск приложения по package name |
@@ -165,7 +167,7 @@ pnpm install --ignore-workspace
 ## Как это устроено
 
 ```
-shadephone/
+shadeisnotphone/
 ├── electron/            Electron main + preload (трей, IPC, запуск scrcpy)
 │   ├── main.js
 │   └── preload.js
@@ -174,9 +176,9 @@ shadephone/
 │   ├── binaries.js      поиск adb.exe/scrcpy.exe
 │   ├── download.js      загрузка и распаковка scrcpy 5.2
 │   ├── presets.js       пресеты и сборка аргументов scrcpy
-│   └── settings.js      настройки (%APPDATA%\ShadePhone\settings.json)
+│   └── settings.js      настройки (%APPDATA%\shadeisnotphone\settings.json)
 ├── src/renderer/        UI: HTML + CSS + ванильный JS (две темы, живое видео-превью)
-├── bin/shadephone.js    CLI
+├── bin/shadeisnotphone.js    CLI
 ├── dsh-plugin/          плагин DeepSeek Harness
 ├── assets/              иконки (icon.ico, icon.png, tray.png)
 ├── docs/screenshots/    скриншоты для README
@@ -185,8 +187,8 @@ shadephone/
 └── .github/workflows/   сборка и релиз на GitHub Actions
 ```
 
-- Настройки: `%APPDATA%\ShadePhone\settings.json`.
-- Скачанный scrcpy: `%APPDATA%\ShadePhone\scrcpy`.
+- Настройки: `%APPDATA%\shadeisnotphone\settings.json`.
+- Скачанный scrcpy: `%APPDATA%\shadeisnotphone\scrcpy`.
 - Приложение только запускает `adb.exe` и `scrcpy.exe` — ничего не патчит и не ставит драйверы.
 - Электрон-окно: `titleBarOverlay`, контекстная изоляция + sandbox в рендерере, весь файловый доступ и спавн процессов только в main через IPC.
 - Превью экрана: при подключённом телефоне main держит фоновый `scrcpy --window-x=-10000` (30 fps, 3 Мбит, 960 px) и рендерер забирает его окно через `getDisplayMedia` в `<video>`. При запуске зеркала поток переключается на окно зеркала. Скриншот через `adb exec-out screencap -p` остался как fallback, если видеопоток недоступен.
@@ -208,15 +210,15 @@ pnpm dist          # NSIS installer + zip в dist/
 ### Траблшутинг
 
 - **`ELECTRON_RUN_AS_NODE=1`** в окружении ломает запуск Electron (он стартует как Node). Убери переменную перед `pnpm start`.
-- Если проект лежит внутри папки с **Low Mandatory Level** (бывает у песочницы DSH), Electron падает с `0x80000003` / `0xc0000005`. Подними метку: `icacls "путь\к\shadephone" /setintegritylevel "(OI)(CI)Medium" /T`.
+- Если проект лежит внутри папки с **Low Mandatory Level** (бывает у песочницы DSH), Electron падает с `0x80000003` / `0xc0000005`. Подними метку: `icacls "путь\к\shadeisnotphone" /setintegritylevel "(OI)(CI)Medium" /T`.
 - `adb devices` показывает `unauthorized` — подтверди ключ RSA на телефоне.
 - Для Samsung при проблемах с USB — Samsung USB Driver / Smart Switch.
 - Закрой зеркалирование Phone Link: оно может конкурировать за Wi‑Fi Direct.
-- **Wi‑Fi тормозит?** Проверь частоту: 5 ГГц заметно стабильнее 2.4 ГГц. На 2.4 ГГц пинг до телефона может скакать 20–230 мс при 78 Мбит/с — тогда помогает только 5 ГГц или USB. В ShadePhone для Wi‑Fi уже включён лёгкий профиль (30 fps · 3 Мбит · 960 px · звук остаётся).
+- **Wi‑Fi тормозит?** Проверь частоту: 5 ГГц заметно стабильнее 2.4 ГГц. На 2.4 ГГц пинг до телефона может скакать 20–230 мс при 78 Мбит/с — тогда помогает только 5 ГГц или USB. В shadeisnotphone для Wi‑Fi уже включён лёгкий профиль (30 fps · 3 Мбит · 960 px · звук остаётся).
 
 ## Лицензия
 
-Код ShadePhone — [MIT](LICENSE). В релизную сборку входит scrcpy (Apache-2.0), adb (Apache-2.0) и Electron (MIT) — см. [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Код shadeisnotphone — [MIT](LICENSE). В релизную сборку входит scrcpy (Apache-2.0), adb (Apache-2.0) и Electron (MIT) — см. [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ---
 

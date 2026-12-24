@@ -36,8 +36,8 @@
     "需要 scrcpy"
   ],
   "Приложение работает через scrcpy и adb. Скачай их одной кнопкой или укажи папку, где они уже лежат.": [
-    "ShadePhone runs on scrcpy and adb. Download them with one click or point to the folder where they already are.",
-    "ShadePhone 通过 scrcpy 和 adb 运行。一键下载，或指定它们所在的文件夹。"
+    "shadeisnotphone runs on scrcpy and adb. Download them with one click or point to the folder where they already are.",
+    "shadeisnotphone 通过 scrcpy 和 adb 运行。一键下载，或指定它们所在的文件夹。"
   ],
   "Скачать scrcpy 5.2": [
     "Download scrcpy 5.2",
@@ -144,7 +144,7 @@
     "无线 Wi‑Fi"
   ],
   "Включи «Отладку по беспроводной сети» на телефоне и нажми кнопку. Приложение сначала поищет телефон через mDNS, затем попробует adb tcpip через USB.": [
-    "Enable Wireless debugging on the phone, then press the button. ShadePhone looks for the phone via mDNS first, then tries adb tcpip over USB.",
+    "Enable Wireless debugging on the phone, then press the button. shadeisnotphone looks for the phone via mDNS first, then tries adb tcpip over USB.",
     "在手机上开启「无线调试」后点击按钮。应用会先通过 mDNS 查找手机，再尝试通过 USB 执行 adb tcpip。"
   ],
   "Wi‑Fi не подключён": [
@@ -247,9 +247,9 @@
     "Keyboard input",
     "键盘输入"
   ],
-  "UHID — телефон видит клавиатуру ПК как физическую. Раскладка берётся с телефона. Переключай кнопкой ниже, Ctrl+Space в зеркале или привычной Alt+Shift в Windows — при активном окне зеркала ShadePhone синхронизирует раскладку Windows и телефона (RU/EN).": [
-    "UHID — the phone sees the PC keyboard as a physical one and uses its own layout. Switch with the button below, Ctrl+Space in the mirror window, or your usual Alt+Shift in Windows — while the mirror window is focused, ShadePhone syncs the Windows and phone layouts (RU/EN).",
-    "UHID — 手机将电脑键盘识别为实体键盘并沿用手机上的布局。可用下方按钮、投屏窗口里的 Ctrl+Space 或 Windows 中常用的 Alt+Shift 切换——当投屏窗口获得焦点时，ShadePhone 会同步 Windows 与手机的布局（俄语/英语）。"
+  "UHID — телефон видит клавиатуру ПК как физическую. Раскладка берётся с телефона. Переключай кнопкой ниже, Ctrl+Space в зеркале или привычной Alt+Shift в Windows — при активном окне зеркала shadeisnotphone синхронизирует раскладку Windows и телефона (RU/EN).": [
+    "UHID — the phone sees the PC keyboard as a physical one and uses its own layout. Switch with the button below, Ctrl+Space in the mirror window, or your usual Alt+Shift in Windows — while the mirror window is focused, shadeisnotphone syncs the Windows and phone layouts (RU/EN).",
+    "UHID — 手机将电脑键盘识别为实体键盘并沿用手机上的布局。可用下方按钮、投屏窗口里的 Ctrl+Space 或 Windows 中常用的 Alt+Shift 切换——当投屏窗口获得焦点时，shadeisnotphone 会同步 Windows 与手机的布局（俄语/英语）。"
   ],
   "UHID — все символы, включая русский": [
     "UHID — all characters, including Cyrillic",
@@ -275,9 +275,9 @@
     "Any text to phone",
     "向手机发送任意文字"
   ],
-  "Для китайского, японского, эмодзи и любых других языков. Запусти зеркало и открой поле ввода на телефоне, вставь текст сюда и нажми «Отправить» — ShadePhone положит его в буфер и вставит через Ctrl+V.": [
-    "For Chinese, Japanese, emoji and any other language. Start mirroring, focus a text field on the phone, paste text here and press Send — ShadePhone copies it and pastes with Ctrl+V.",
-    "适用于中文、日文、表情符号及其他语言。启动投屏并在手机上聚焦输入框，把文字粘贴到这里后点击「发送」——ShadePhone 会将其复制到剪贴板并通过 Ctrl+V 粘贴。"
+  "Для китайского, японского, эмодзи и любых других языков. Запусти зеркало и открой поле ввода на телефоне, вставь текст сюда и нажми «Отправить» — shadeisnotphone положит его в буфер и вставит через Ctrl+V.": [
+    "For Chinese, Japanese, emoji and any other language. Start mirroring, focus a text field on the phone, paste text here and press Send — shadeisnotphone copies it and pastes with Ctrl+V.",
+    "适用于中文、日文、表情符号及其他语言。启动投屏并在手机上聚焦输入框，把文字粘贴到这里后点击「发送」——shadeisnotphone 会将其复制到剪贴板并通过 Ctrl+V 粘贴。"
   ],
   "Отправить на телефон": [
     "Send to phone",
@@ -343,9 +343,9 @@
     "Mirror: on / off",
     "投屏：开/关"
   ],
-  "Закрытие окна сворачивает ShadePhone в трей. Выход — через меню трея или кнопку ниже.": [
-    "Closing the window minimizes ShadePhone to the tray. To quit, use the tray menu or the button below.",
-    "关闭窗口会将 ShadePhone 最小化到托盘。退出请使用托盘菜单或下方按钮。"
+  "Закрытие окна сворачивает shadeisnotphone в трей. Выход — через меню трея или кнопку ниже.": [
+    "Closing the window minimizes shadeisnotphone to the tray. To quit, use the tray menu or the button below.",
+    "关闭窗口会将 shadeisnotphone 最小化到托盘。退出请使用托盘菜单或下方按钮。"
   ],
   "О приложении": [
     "About",
@@ -359,9 +359,9 @@
     "Open data folder",
     "打开数据文件夹"
   ],
-  "Выйти из ShadePhone": [
-    "Quit ShadePhone",
-    "退出 ShadePhone"
+  "Выйти из shadeisnotphone": [
+    "Quit shadeisnotphone",
+    "退出 shadeisnotphone"
   ],
   "· лицензия MIT": [
     "· MIT license",
@@ -407,9 +407,9 @@
     "“Allow USB debugging”",
     "「允许 USB 调试」"
   ],
-  "Запустить ShadePhone — телефон появится сам.": [
-    "Start ShadePhone — the phone will appear automatically.",
-    "启动 ShadePhone——手机将自动出现。"
+  "Запустить shadeisnotphone — телефон появится сам.": [
+    "Start shadeisnotphone — the phone will appear automatically.",
+    "启动 shadeisnotphone——手机将自动出现。"
   ],
   "Samsung: если Windows не видит телефон, поставь Samsung USB Driver для Windows или Smart Switch.": [
     "Samsung: if Windows does not see the phone, install Samsung USB Driver for Windows or Smart Switch.",
@@ -491,9 +491,9 @@
     "Restart mirroring. Cyrillic and emoji now type without warnings.",
     "重新启动投屏。现在可以输入西里尔字母和表情符号，不再出现警告。"
   ],
-  "Режим SDK умеет только ASCII — это ограничение Android, а не ShadePhone.": [
-    "SDK mode only supports ASCII — this is an Android limitation, not ShadePhone.",
-    "SDK 模式仅支持 ASCII——这是 Android 的限制，而非 ShadePhone 的问题。"
+  "Режим SDK умеет только ASCII — это ограничение Android, а не shadeisnotphone.": [
+    "SDK mode only supports ASCII — this is an Android limitation, not shadeisnotphone.",
+    "SDK 模式仅支持 ASCII——这是 Android 的限制，而非 shadeisnotphone 的问题。"
   ],
   "Китайский, японский, эмодзи: блок «Любой текст на телефон» на вкладке «Качество».": [
     "Chinese, Japanese, emoji: use the “Any text to phone” block on the Quality tab.",
@@ -548,8 +548,8 @@
     "屏幕预览"
   ],
   "Телефон в карточке устройства — живое видео: приложение держит фоновый scrcpy-поток и показывает его прямо в рамке. Когда открыто зеркало, в мини-телефон транслируется его окно.": [
-    "The phone in the device card is live video: ShadePhone keeps a background scrcpy stream and shows it inside the frame. While the mirror window is open, its view is shown in the mini phone.",
-    "设备卡片中的手机显示的是实时视频：ShadePhone 在后台保持 scrcpy 流并显示在取景框内。打开投屏窗口时，迷你手机中显示的是该窗口的画面。"
+    "The phone in the device card is live video: shadeisnotphone keeps a background scrcpy stream and shows it inside the frame. While the mirror window is open, its view is shown in the mini phone.",
+    "设备卡片中的手机显示的是实时视频：shadeisnotphone 在后台保持 scrcpy 流并显示在取景框内。打开投屏窗口时，迷你手机中显示的是该窗口的画面。"
   ],
   "Если телефон недоступен или экран выключен — показывается заглушка или последний скриншот. Видео идёт без задержки и обновляется, пока ты листаешь телефон.": [
     "If the phone is unavailable or the screen is off, a placeholder or the last screenshot is shown. Video updates live as you scroll the phone.",

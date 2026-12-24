@@ -1,6 +1,6 @@
 'use strict';
 
-const api = window.shadephone;
+const api = window.shadeisnotphone;
 let state = null;
 let selectedSerial = null;
 let logLines = [];

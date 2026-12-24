@@ -2,7 +2,7 @@
 
 const { contextBridge, ipcRenderer } = require('electron');
 
-contextBridge.exposeInMainWorld('shadephone', {
+contextBridge.exposeInMainWorld('shadeisnotphone', {
   getState: () => ipcRenderer.invoke('state:get'),
   refresh: () => ipcRenderer.invoke('devices:refresh'),
   startMirror: (serial) => ipcRenderer.invoke('mirror:start', serial),

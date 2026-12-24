@@ -8,7 +8,7 @@ const require = createRequire(import.meta.url);
 const adb = require('../src/core/adb.js');
 const { findBinaries } = require('../src/core/binaries.js');
 
-export const name = 'shadephone-phone-tools';
+export const name = 'shadeisnotphone-phone-tools';
 export const inject = ['tools'];
 
 const TEXT_OUTPUT = {
@@ -19,7 +19,7 @@ const TEXT_OUTPUT = {
 function requireBins() {
   const bins = findBinaries();
   if (!bins.found) {
-    throw new Error('scrcpy/adb not found. Install ShadePhone, run its setup, or set SCRCPY_DIR.');
+    throw new Error('scrcpy/adb not found. Install shadeisnotphone, run its setup, or set SCRCPY_DIR.');
   }
   return bins;
 }
@@ -52,7 +52,7 @@ function pngSize(buf) {
 export function apply(ctx) {
   ctx.tools.register(defineTool({
     name: 'phone_status',
-    description: 'List Android devices available to ShadePhone (serial, transport, state, Android version, battery) and report whether the scrcpy/adb binaries were found. Call this first to obtain a serial or to check whether a phone is connected.',
+    description: 'List Android devices available to shadeisnotphone (serial, transport, state, Android version, battery) and report whether the scrcpy/adb binaries were found. Call this first to obtain a serial or to check whether a phone is connected.',
     parameters: {},
     output: TEXT_OUTPUT,
     async execute() {
@@ -80,7 +80,7 @@ export function apply(ctx) {
     async execute(args) {
       const { adb: adbPath, serial } = await resolveSerial(args.serial);
       const buf = await adb.getScreenshotBuffer(adbPath, serial);
-      const dir = path.join(os.tmpdir(), 'shadephone');
+      const dir = path.join(os.tmpdir(), 'shadeisnotphone');
       fs.mkdirSync(dir, { recursive: true });
       const file = path.join(dir, 'phone-' + new Date().toISOString().replace(/[:.]/g, '-') + '.png');
       fs.writeFileSync(file, buf);

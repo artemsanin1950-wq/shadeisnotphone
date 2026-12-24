@@ -1,14 +1,14 @@
 {
-  "name": "shadephone",
+  "name": "shadeisnotphone",
   "version": "0.1.0",
-  "description": "ShadePhone — low-latency Android screen mirroring for Windows, powered by scrcpy.",
+  "description": "shadeisnotphone — low-latency Android screen mirroring for Windows, powered by scrcpy.",
   "main": "electron/main.js",
   "author": "shadeisreal",
   "license": "MIT",
-  "homepage": "https://github.com/shadeisreal/shadephone",
+  "homepage": "https://github.com/artemsanin1950-wq/shadeisnotphone",
   "repository": {
     "type": "git",
-    "url": "https://github.com/shadeisreal/shadephone.git"
+    "url": "https://github.com/artemsanin1950-wq/shadeisnotphone.git"
   },
   "scripts": {
     "start": "electron .",
@@ -27,9 +27,9 @@
     "electron-builder": "26.18.0"
   },
   "build": {
-    "appId": "com.shadeisnotreal.shadephone",
-    "productName": "ShadePhone",
-    "artifactName": "ShadePhone-${version}-win-x64.${ext}",
+    "appId": "com.shadeisnotreal.shadeisnotphone",
+    "productName": "shadeisnotphone",
+    "artifactName": "shadeisnotphone-${version}-win-x64.${ext}",
     "files": [
       "electron/**/*",
       "src/**/*",
@@ -68,10 +68,10 @@
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
-      "shortcutName": "ShadePhone"
+      "shortcutName": "shadeisnotphone"
     }
   },
   "bin": {
-    "shadephone": "bin/shadephone.js"
+    "shadeisnotphone": "bin/shadeisnotphone.js"
   }
 }

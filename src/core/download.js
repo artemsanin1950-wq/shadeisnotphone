@@ -20,7 +20,7 @@ async function downloadFile(url, dest, onProgress, timeoutMs = 15000) {
   const res = await fetch(url, {
     redirect: 'follow',
     signal: AbortSignal.timeout(timeoutMs),
-    headers: { 'User-Agent': 'ShadePhone/' + SCRCPY_VERSION },
+    headers: { 'User-Agent': 'shadeisnotphone/' + SCRCPY_VERSION },
   });
   if (!res.ok || !res.body) throw new Error('HTTP ' + res.status);
 
@@ -67,7 +67,7 @@ async function downloadScrcpy(opts = {}) {
   fs.mkdirSync(cacheDir, { recursive: true });
   const zipPath = path.join(cacheDir, SCRCPY_ZIP);
   const report = opts.onProgress || (() => {});
-  const envMirror = process.env.SHADEPHONE_MIRROR;
+  const envMirror = process.env.SHADEISNOTPHONE_MIRROR;
   const urls = opts.urls || (envMirror ? [envMirror.replace(/\/$/, '') + '/' + SCRCPY_ZIP] : DOWNLOAD_URLS);
 
   let lastError = null;

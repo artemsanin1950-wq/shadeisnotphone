@@ -5,9 +5,11 @@ const path = require('node:path');
 const os = require('node:os');
 
 function appDataDir() {
-  if (process.env.SHADEPHONE_HOME) return process.env.SHADEPHONE_HOME;
+  // SHADEPHONE_HOME is kept as a compatibility alias for existing installs and scripts.
+  const home = process.env.SHADEISNOTPHONE_HOME || process.env.SHADEPHONE_HOME;
+  if (home) return home;
   const appData = process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming');
-  return path.join(appData, 'ShadePhone');
+  return path.join(appData, 'shadeisnotphone');
 }
 
 function looksLikeScrcpyDir(dir) {

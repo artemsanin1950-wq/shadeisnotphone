@@ -5,14 +5,14 @@ const assert = require('node:assert/strict');
 const { buildScrcpyArgs, getPreset, PRESETS } = require('../src/core/presets');
 
 test('balanced preset builds the expected scrcpy flags', () => {
-  const args = buildScrcpyArgs({ serial: 'R3CW', preset: 'balanced', audio: true, stayAwake: true, turnScreenOff: false, windowTitle: 'ShadePhone' });
+  const args = buildScrcpyArgs({ serial: 'R3CW', preset: 'balanced', audio: true, stayAwake: true, turnScreenOff: false, windowTitle: 'shadeisnotphone' });
   assert.deepEqual(args, [
     '-s', 'R3CW',
     '--keyboard=uhid',
     '--max-fps=60',
     '--video-bit-rate=12M',
     '--stay-awake',
-    '--window-title=ShadePhone',
+    '--window-title=shadeisnotphone',
   ]);
 });
 

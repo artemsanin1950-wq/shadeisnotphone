@@ -1,8 +1,8 @@
 {
-  "name": "@shadephone/dsh-plugin",
+  "name": "@shadeisnotphone/dsh-plugin",
   "version": "0.1.0",
   "private": true,
-  "description": "ShadePhone tools for DeepSeek Harness: inspect the phone, take screenshots, tap, swipe, open links and apps.",
+  "description": "shadeisnotphone tools for DeepSeek Harness: inspect the phone, take screenshots, tap, swipe, open links and apps.",
   "type": "module",
   "icon": "./icon.svg",
   "exports": {

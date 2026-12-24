@@ -1,7 +1,7 @@
-# ShadePhone — DSH phone tools
+# shadeisnotphone — DSH phone tools
 
 A local DeepSeek Harness plugin that wraps the same adb layer as the desktop app.
-It lets the agent work with an Android phone connected by USB or Wi-Fi through shadephone.
+It lets the agent work with an Android phone connected by USB or Wi-Fi through shadeisnotphone.
 
 ## Tools
 
@@ -18,7 +18,7 @@ The phone must be visible in adb (USB debugging or wireless debugging enabled).
 
 ## Install (local directory)
 
-The plugin lives in the ShadePhone repo at dsh-plugin/ and imports the shared core from ../src/core/,
+The plugin lives in the shadeisnotphone repo at dsh-plugin/ and imports the shared core from ../src/core/,
 so install it from the working copy, not from a packed tarball.
 
 In DeepSeek Harness: Plugins -> Add plugin -> choose the dsh-plugin directory.
@@ -27,5 +27,5 @@ Or ask the agent to install the bundle from this directory with the plugin manag
 ## Requirements
 
 - Node-side: nothing beyond @deepseek-ai/dsh-tools (installed with the bundle).
-- adb + scrcpy are found in the same places as the desktop app: SCRCPY_DIR, the appData ShadePhone/scrcpy folder, ~/tools/scrcpy, or PATH.
+- adb + scrcpy are found in the same places as the desktop app: SCRCPY_DIR, the appData shadeisnotphone/scrcpy folder, ~/tools/scrcpy, or PATH.
 - The desktop app does not need to be running: the plugin talks to adb directly.

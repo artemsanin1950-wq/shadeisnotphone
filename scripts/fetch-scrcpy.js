@@ -2,7 +2,7 @@
 
 // Downloads scrcpy into vendor/scrcpy for packaging (electron-builder extraResources).
 // Usage: node scripts/fetch-scrcpy.js
-// Optional: SHADEPHONE_MIRROR=https://... (direct URL prefix, e.g. a mirror of the release asset)
+// Optional: SHADEISNOTPHONE_MIRROR=https://... (direct URL prefix, e.g. a mirror of the release asset)
 
 const fs = require('node:fs');
 const path = require('node:path');

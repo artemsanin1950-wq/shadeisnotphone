@@ -1,6 +1,6 @@
 # Third-party notices
 
-ShadePhone is a thin Electron front-end around open-source tools by other people.
+shadeisnotphone is a thin Electron front-end around open-source tools by other people.
 
 ## scrcpy
 
@@ -27,7 +27,7 @@ adb is distributed by Google as part of the Android Open Source Project.
 - License: MIT
 - https://github.com/cthackers/adm-zip
 
-ShadePhone's own source code is MIT-licensed; see LICENSE.
+shadeisnotphone's own source code is MIT-licensed; see LICENSE.
 ## Golos Text
 
 - Font: Golos Text (variable), locally bundled in assets/fonts
