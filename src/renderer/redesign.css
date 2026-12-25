@@ -5,26 +5,27 @@
    ========================================================================== */
 
 :root {
-  --bg: #e9e4d7;
-  --surface: #f7f1e4;
-  --surface-2: #ded7c7;
-  --text: #11120e;
-  --text-2: #333428;
-  --muted: #716d5e;
-  --line: #c5beae;
-  --line-strong: #11120e;
-  --accent: #ff4b1e;
-  --accent-hover: #ff6b42;
-  --accent-ink: #a5320d;
-  --accent-soft: #ffe0d1;
-  --accent-line: #f3a488;
-  --success: #157a43;
-  --danger: #b22717;
+  /* Light: platinum fog + graphite ink + the same acid-lime signal as dark. */
+  --bg: #edf0ea;
+  --surface: #fbfcf7;
+  --surface-2: #dfe4d9;
+  --text: #10130e;
+  --text-2: #30362c;
+  --muted: #62695d;
+  --line: #c1c8b9;
+  --line-strong: #10130e;
+  --accent: #c7f24a;
+  --accent-hover: #d9ff66;
+  --accent-ink: #405d00;
+  --accent-soft: #edf8cd;
+  --accent-line: #a9c758;
+  --success: #0f7a45;
+  --danger: #b3261e;
   --radius: 0px;
   --ink: #0b0c09;
-  --paper: #f0ebdd;
+  --paper: #f1f4ec;
   --glow: #c9f24b;
-  --grid-line: rgba(17, 18, 14, 0.055);
+  --grid-line: rgba(16, 19, 14, 0.055);
   --font: "Golos Text Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
   --mono: "Cascadia Mono", Consolas, "Courier New", monospace;
   color-scheme: light;
@@ -479,6 +480,12 @@ details.pair p { margin: 9px 0 0; }
   .page.active, .pulse { animation: none; }
   .btn, .preset, .nav-item { transition: none; }
 }
+
+/* ---------- secure PIN veil (same obsidian/lime language) ---------- */
+.phone-secure { background: radial-gradient(circle at 50% 28%, #1a2412 0%, #0d1309 56%, #070a06 100%); color: #f1f5dd; gap: 7px; }
+.phone-secure svg { color: var(--glow); }
+.phone-secure b { font-family: var(--mono); font-size: 8.5px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+.phone-secure span { color: #9da884; font-family: var(--mono); font-size: 8px; line-height: 1.5; }
 
 /* ---------- updates ---------- */
 .update-card .kv { font-size: 10px; }
