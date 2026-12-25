@@ -41,6 +41,10 @@ shadeisnotphone — маленькое приложение (Electron + scrcpy +
 | --- | --- |
 | ![English settings](docs/screenshots/settings-en.png) | ![中文设置](docs/screenshots/settings-zh.png) |
 
+| Автообновление | Помощь |
+| --- | --- |
+| ![Обновления](docs/screenshots/updates.png) | ![Помощь](docs/screenshots/help.png) |
+
 ## Быстрый старт
 
 ### Готовая сборка
