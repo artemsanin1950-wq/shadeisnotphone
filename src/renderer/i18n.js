@@ -682,6 +682,114 @@
   "Ввод PIN Android помечает как защищённое окно и не отдаёт в трансляцию. В этом случае вместо чёрного кадра в карточке показывается подсказка — разблокируй телефон сканером отпечатка.": [
     "Android marks PIN entry as a secure window and never sends it to screen capture. Instead of a black frame the card now shows a hint — unlock the phone with the fingerprint scanner.",
     "Android 会将 PIN 输入标记为安全窗口，不会将其输出到屏幕捕获中。此时卡片不再显示黑屏，而是显示提示——请在手机上使用指纹解锁。"
+  ],
+  "Обновления": [
+    "Updates",
+    "更新"
+  ],
+  "Текущая версия": [
+    "Current version",
+    "当前版本"
+  ],
+  "Статус": [
+    "Status",
+    "状态"
+  ],
+  "Проверить обновления": [
+    "Check for updates",
+    "检查更新"
+  ],
+  "Перезапустить и установить": [
+    "Restart and install",
+    "重启并安装"
+  ],
+  "Проверка GitHub Releases при запуске и раз в 6 часов. Новая версия скачивается сама, останется перезапустить приложение.": [
+    "Checks GitHub Releases on launch and every 6 hours. New versions download automatically — you only need to restart the app.",
+    "启动时及每 6 小时检查 GitHub Releases。新版本会自动下载——只需重启应用。"
+  ],
+  "Обновления доступны в установленной версии.": [
+    "Updates are available in the installed build.",
+    "仅安装版支持更新。"
+  ],
+  "Автопроверка GitHub Releases включена.": [
+    "GitHub Releases auto-check is on.",
+    "已开启 GitHub Releases 自动检查。"
+  ],
+  "Проверяю обновления…": [
+    "Checking for updates…",
+    "正在检查更新…"
+  ],
+  "У тебя последняя версия.": [
+    "You are on the latest version.",
+    "已是最新版本。"
+  ],
+  "Доступна версия": [
+    "Version available",
+    "可用版本"
+  ],
+  "скачиваю…": [
+    "downloading…",
+    "正在下载…"
+  ],
+  "Скачиваю": [
+    "Downloading",
+    "正在下载"
+  ],
+  "Версия": [
+    "Version",
+    "版本"
+  ],
+  "загружена. Перезапусти приложение, чтобы обновиться.": [
+    "is downloaded. Restart the app to update.",
+    "已下载。请重启应用以更新。"
+  ],
+  "Не удалось проверить обновления:": [
+    "Could not check for updates:",
+    "检查更新失败："
+  ],
+  "Обновление готово": [
+    "Update ready",
+    "更新已就绪"
+  ],
+  "перезапустить": [
+    "restart",
+    "重启"
+  ],
+  "Скачиваю обновление": [
+    "Downloading update",
+    "正在下载更新"
+  ],
+  "Доступно обновление": [
+    "Update available",
+    "有可用更新"
+  ],
+  "Проверка обновлений запущена": [
+    "Update check started",
+    "已开始检查更新"
+  ],
+  "Не удалось проверить обновления": [
+    "Could not check for updates",
+    "无法检查更新"
+  ],
+  "Не удалось установить обновление": [
+    "Could not install the update",
+    "无法安装更新"
+  ],
+  "Подключение без отладки": [
+    "Connecting without debugging",
+    "不使用调试的连接方式"
+  ],
+  "Bluetooth для зеркала не подходит: пропускной способности не хватает, а доступа к экрану Android по Bluetooth не даёт.": [
+    "Bluetooth is no good for mirroring: there is not enough bandwidth, and Android does not expose screen capture over Bluetooth.",
+    "Bluetooth 不适合投屏：带宽不够，而且 Android 不会通过蓝牙提供屏幕捕获权限。"
+  ],
+  "USB-кабель без отладки: у scrcpy есть OTG-режим scrcpy --otg — компьютер становится физической клавиатурой и мышью. Видео и звука в этом режиме нет; на Windows иногда нужен WinUSB-драйвер.": [
+    "USB cable without debugging: scrcpy has an OTG mode, scrcpy --otg — the computer becomes a physical keyboard and mouse. There is no video or audio in this mode; on Windows a WinUSB driver is sometimes required.",
+    "无需调试的 USB 数据线：scrcpy 具有 OTG 模式 scrcpy --otg——电脑会成为实体键盘和鼠标。此模式没有视频和声音；Windows 上有时需要 WinUSB 驱动。"
+  ],
+  "Полное зеркало без отладки стороннему приложению Android не разрешает. Остаются встроенные средства вроде Phone Link или Miracast. В shadeisnotphone включи отладку один раз — дальше USB или Wi-Fi подключаются в один клик.": [
+    "Full mirroring without debugging is not allowed for third-party apps by Android. Only built-in tools such as Phone Link or Miracast remain. Enable debugging in shadeisnotphone once — after that USB or Wi-Fi connects in one click.",
+    "不开启调试的完整投屏无法由第三方应用实现，这是 Android 的限制。可以使用 Phone Link 或 Miracast 等内置方式。在 shadeisnotphone 中开启一次调试——之后 USB 或 Wi-Fi 一键连接。"
   ]
 };
   const norm = (s) => String(s == null ? '' : s).replace(/[\u00a0\u202f]/g, ' ').replace(/[\u2011\u2013\u2212]/g, '-').replace(/\s+/g, ' ').trim();

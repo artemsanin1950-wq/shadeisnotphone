@@ -1,3 +1,4 @@
+@layer legacy {
 /* Golos Text (OFL) — bundled locally in assets/fonts */
 /* golos-text-cyrillic-ext-wght-normal */
 @font-face {
@@ -464,3 +465,4 @@ html[data-theme="dark"] .text-input { background: #1e2128; }
 .phone-secure svg { width: 26px; height: 26px; color: #bed8fb; }
 .phone-secure b { font-size: 10.5px; font-weight: 600; line-height: 1.25; }
 .phone-secure span { font-size: 9px; line-height: 1.35; color: #b9cde3; }
+}

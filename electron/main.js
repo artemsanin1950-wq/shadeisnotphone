@@ -45,6 +45,63 @@ let pollBusy = false;
 let previewProc = null;
 let previewSerial = null;
 let previewLastAttempt = 0;
+let updater = null;
+let updateCheckTimer = null;
+let updateState = { status: app.isPackaged ? 'idle' : 'dev', current: app.getVersion(), version: null, percent: 0, message: null };
+
+function setUpdaterState(patch) {
+  updateState = { ...updateState, ...patch, current: app.getVersion() };
+  pushState();
+}
+
+function initUpdater() {
+  if (!app.isPackaged) return;
+  try {
+    const { autoUpdater } = require('electron-updater');
+    updater = autoUpdater;
+    autoUpdater.autoDownload = true;
+    autoUpdater.autoInstallOnAppQuit = true;
+    autoUpdater.on('checking-for-update', () => setUpdaterState({ status: 'checking', message: null, percent: 0 }));
+    autoUpdater.on('update-available', (info) => setUpdaterState({ status: 'available', version: info.version, message: null, percent: 0 }));
+    autoUpdater.on('update-not-available', () => setUpdaterState({ status: 'latest', version: app.getVersion(), message: null, percent: 0 }));
+    autoUpdater.on('download-progress', (p) => {
+      const percent = Math.round(p.percent || 0);
+      if (percent !== updateState.percent) setUpdaterState({ status: 'downloading', percent });
+    });
+    autoUpdater.on('update-downloaded', (info) => setUpdaterState({ status: 'ready', version: info.version, percent: 100, message: null }));
+    autoUpdater.on('error', (err) => setUpdaterState({ status: 'error', message: err && err.message ? err.message : String(err) }));
+    const check = () => autoUpdater.checkForUpdates().catch((err) => setUpdaterState({ status: 'error', message: err && err.message ? err.message : String(err) }));
+    setTimeout(check, 7000);
+    updateCheckTimer = setInterval(check, 6 * 60 * 60 * 1000);
+  } catch (err) {
+    updateState = { status: 'error', message: err && err.message ? err.message : String(err), current: app.getVersion(), version: null, percent: 0 };
+  }
+}
+
+async function checkForUpdatesNow() {
+  if (!updater) {
+    return { ok: false, error: 'updater_unavailable', message: updateState.status === 'dev' ? 'Обновления доступны в установленной версии.' : (updateState.message || 'Обновления недоступны.') };
+  }
+  try {
+    await updater.checkForUpdates();
+    return { ok: true };
+  } catch (err) {
+    const message = err && err.message ? err.message : String(err);
+    setUpdaterState({ status: 'error', message });
+    return { ok: false, error: 'check_failed', message };
+  }
+}
+
+function installUpdateNow() {
+  if (!updater || updateState.status !== 'ready') return { ok: false, error: 'not_ready', message: 'Обновление ещё не готово.' };
+  try {
+    isQuitting = true;
+    setImmediate(() => { try { updater.quitAndInstall(false, true); } catch {} });
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: 'install_failed', message: err && err.message ? err.message : String(err) };
+  }
+}
 
 function emptyMirror() {
   return { running: false, pid: null, serial: null, preset: null, startedAt: null, proc: null };
@@ -188,6 +245,7 @@ function getState() {
     },
     logs: mirrorLog.slice(-120),
     download: { ...downloadState },
+    update: { ...updateState, current: app.getVersion() },
     hotkeys: { window: 'Ctrl+Alt+P', mirror: 'Ctrl+Alt+M' },
   };
 }
@@ -427,13 +485,9 @@ function registerDisplayMediaHandler() {
 function applyTheme() {
   const dark = settings.theme === 'dark';
   if (!win || win.isDestroyed()) return;
-  try { win.setBackgroundColor(dark ? '#1b1c20' : '#f3f4f7'); } catch {}
+  try { win.setBackgroundColor(dark ? '#0b0c09' : '#e9e4d7'); } catch {}
   try {
-    win.setTitleBarOverlay({
-      color: dark ? '#1b1c20' : '#f3f4f7',
-      symbolColor: dark ? '#e8e8e8' : '#3b3b3b',
-      height: 46,
-    });
+    win.setTitleBarOverlay({ color: '#0b0c09', symbolColor: '#f1ecda', height: 46 });
   } catch {}
 }
 
@@ -602,13 +656,11 @@ function createWindow() {
     minWidth: 1000,
     minHeight: 680,
     show: false,
-    backgroundColor: settings.theme === 'dark' ? '#1b1c20' : '#f3f4f7',
+    backgroundColor: settings.theme === 'dark' ? '#0b0c09' : '#e9e4d7',
     title: 'shadeisnotphone',
     icon: path.join(__dirname, '..', 'assets', 'icon.ico'),
     titleBarStyle: 'hidden',
-    titleBarOverlay: settings.theme === 'dark'
-      ? { color: '#1b1c20', symbolColor: '#e8e8e8', height: 46 }
-      : { color: '#f3f4f7', symbolColor: '#3b3b3b', height: 46 },
+    titleBarOverlay: { color: '#0b0c09', symbolColor: '#f1ecda', height: 46 },
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -682,6 +734,8 @@ function registerIpc() {
   ipcMain.handle('phone:keyboardSettings', (_e, serial) => openKeyboardSettings(serial));
   ipcMain.handle('phone:switchKeyboardLayout', (_e, serial) => switchKeyboardLayout(serial));
   ipcMain.handle('text:send', (_e, text) => sendUnicodeText(text));
+  ipcMain.handle('update:check', () => checkForUpdatesNow());
+  ipcMain.handle('update:install', () => installUpdateNow());
 
   ipcMain.handle('mirror:start', async (_e, serial) => {
     const r = await startMirror(serial);
@@ -763,6 +817,7 @@ function registerIpc() {
 async function init() {
   initWin32();
   refreshBins();
+  initUpdater();
   registerDisplayMediaHandler();
   startWinLayoutWatcher();
   registerIpc();
@@ -782,6 +837,6 @@ if (!app.requestSingleInstanceLock()) {
     if (mirrorState.proc) { try { mirrorState.proc.kill(); } catch {} }
     stopPreview();
   });
-  app.on('will-quit', () => { try { globalShortcut.unregisterAll(); } catch {} });
+  app.on('will-quit', () => { if (updateCheckTimer) clearInterval(updateCheckTimer); try { globalShortcut.unregisterAll(); } catch {} });
   app.whenReady().then(init).catch((err) => { console.error(err); dialog.showErrorBox('shadeisnotphone', String(err && err.stack || err)); app.exit(1); });
 }

@@ -1,6 +1,6 @@
 {
   "name": "shadeisnotphone",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "shadeisnotphone — low-latency Android screen mirroring for Windows, powered by scrcpy.",
   "main": "electron/main.js",
   "author": "shadeisreal",
@@ -19,6 +19,7 @@
   },
   "dependencies": {
     "adm-zip": "^0.5.16",
+    "electron-updater": "^6.8.11",
     "koffi": "^3.5.1"
   },
   "devDependencies": {
@@ -69,7 +70,14 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "shortcutName": "shadeisnotphone"
-    }
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "artemsanin1950-wq",
+        "repo": "shadeisnotphone"
+      }
+    ]
   },
   "bin": {
     "shadeisnotphone": "bin/shadeisnotphone.js"

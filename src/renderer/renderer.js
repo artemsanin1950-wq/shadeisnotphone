@@ -298,6 +298,40 @@ async function refreshPreview(force) {
   }
 }
 
+
+function renderUpdate(u) {
+  u = u || { status: 'idle', current: state ? state.version : '' };
+  const tr = function (x) { return window.ShadephoneI18n ? window.ShadephoneI18n.t(x) : x; };
+  let status = '';
+  let pillText = '';
+  let showPill = false;
+  switch (u.status) {
+    case 'dev': status = tr('Обновления доступны в установленной версии.'); break;
+    case 'idle': status = tr('Автопроверка GitHub Releases включена.'); break;
+    case 'checking': status = tr('Проверяю обновления…'); break;
+    case 'latest': status = tr('У тебя последняя версия.'); break;
+    case 'available': status = tr('Доступна версия') + ' ' + (u.version || '') + ' — ' + tr('скачиваю…'); break;
+    case 'downloading': status = tr('Скачиваю') + ' ' + (u.version || '') + ' · ' + (u.percent || 0) + '%'; break;
+    case 'ready': status = tr('Версия') + ' ' + (u.version || '') + ' ' + tr('загружена. Перезапусти приложение, чтобы обновиться.'); break;
+    case 'error': status = tr('Не удалось проверить обновления:') + ' ' + String(u.message || '').split('\n')[0].slice(0, 220); break;
+    default: status = '';
+  }
+  if (u.status === 'available' || u.status === 'downloading') {
+    showPill = true;
+    pillText = tr('Скачиваю обновление') + ' · ' + (u.percent || 0) + '%';
+  } else if (u.status === 'ready') {
+    showPill = true;
+    pillText = tr('Обновление готово') + ' · ' + (u.version || '') + ' · ' + tr('перезапустить');
+  }
+  if ($('updateStatus')) $('updateStatus').textContent = status;
+  if ($('updateCurrent')) $('updateCurrent').textContent = u.current || (state ? state.version : '');
+  if ($('updateBar')) $('updateBar').style.width = Math.max(0, Math.min(100, u.percent || 0)) + '%';
+  if ($('updateProgress')) $('updateProgress').classList.toggle('hidden', !(u.status === 'downloading' || u.status === 'available'));
+  if ($('updatePill')) { $('updatePill').textContent = pillText; $('updatePill').classList.toggle('hidden', !showPill); }
+  if ($('btnInstallUpdate')) $('btnInstallUpdate').classList.toggle('hidden', u.status !== 'ready');
+  if ($('btnCheckUpdate')) $('btnCheckUpdate').disabled = u.status === 'checking' || u.status === 'downloading' || u.status === 'available';
+}
+
 function applyState(next) {
   if (!next) return;
   state = next;
@@ -313,6 +347,7 @@ function applyState(next) {
   $('versionTag').textContent = 'v' + state.version;
   $('aboutVersion').textContent = state.version;
   $('appVersionTag').textContent = state.version;
+  renderUpdate(state.update);
   $('scrcpyVersionTag').textContent = state.binaries.scrcpyVersion || '5.2';
 
   const found = Boolean(state.binaries.found);
@@ -612,6 +647,28 @@ function bindEvents() {
     } else toast(res.error || 'Не удалось сохранить пресет', 'error');
   }));
 
+  $('btnCheckUpdate').addEventListener('click', guard(async function () {
+    $('btnCheckUpdate').disabled = true;
+    try {
+      const res = await api.checkForUpdates();
+      applyState(await api.getState());
+      if (!res.ok) toast(res.message || 'Не удалось проверить обновления', 'error');
+      else toast('Проверка обновлений запущена', 'ok');
+    } finally { $('btnCheckUpdate').disabled = false; }
+  }));
+  $('btnInstallUpdate').addEventListener('click', guard(async function () {
+    const res = await api.installUpdate();
+    if (!res.ok) toast(res.message || 'Не удалось установить обновление', 'error');
+  }));
+  $('updatePill').addEventListener('click', guard(async function () {
+    if (state && state.update && state.update.status === 'ready') {
+      const res = await api.installUpdate();
+      if (!res.ok) toast(res.message || 'Не удалось установить обновление', 'error');
+      return;
+    }
+    showPage('settings');
+    setTimeout(function () { const p = $('updatePanel'); if (p) p.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 60);
+  }));
   $('btnQuit').addEventListener('click', function () { api.quit(); });
   $('btnDataDir').addEventListener('click', guard(async function () { await api.showDataDir(); }));
 }

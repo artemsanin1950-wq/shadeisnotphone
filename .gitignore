@@ -10,3 +10,4 @@ __pycache__/
 *.zip
 Thumbs.db
 .DS_Store
+dist-next/

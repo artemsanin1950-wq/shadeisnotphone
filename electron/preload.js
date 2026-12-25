@@ -20,6 +20,8 @@ contextBridge.exposeInMainWorld('shadeisnotphone', {
   openKeyboardSettings: (serial) => ipcRenderer.invoke('phone:keyboardSettings', serial),
   switchKeyboardLayout: (serial) => ipcRenderer.invoke('phone:switchKeyboardLayout', serial),
   sendText: (text) => ipcRenderer.invoke('text:send', text),
+  checkForUpdates: () => ipcRenderer.invoke('update:check'),
+  installUpdate: () => ipcRenderer.invoke('update:install'),
   onState: (cb) => ipcRenderer.on('state', (_e, state) => cb(state)),
   onLog: (cb) => ipcRenderer.on('mirror:log', (_e, line) => cb(line)),
   onDownload: (cb) => ipcRenderer.on('download:state', (_e, st) => cb(st)),
